@@ -1,0 +1,41 @@
+.reviews-section {
+  padding: 60px 80px;
+  text-align: center;
+}
+
+.reviews-section h2 {
+  font-size: 28px;
+  color: #b5577a;
+  margin-bottom: 35px;
+}
+
+.reviews-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 25px;
+}
+
+.review-card {
+  background-color: #fdf0f4;
+  border-radius: 12px;
+  padding: 30px 25px;
+  border: 1px solid #f0d6de;
+}
+
+.review-stars {
+  font-size: 20px;
+  margin-bottom: 12px;
+}
+
+.review-text {
+  font-size: 15px;
+  color: #555;
+  line-height: 1.6;
+  margin-bottom: 15px;
+  font-style: italic;
+}
+
+.review-name {
+  font-weight: bold;
+  color: #b5577a;
+}
