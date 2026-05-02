@@ -1,0 +1,42 @@
+:root {
+  --primary: #ae6b6b;
+  --primary-dark: #8e5a5a;
+  --primary-light: #fdf0f4;
+  --card-border: #f0d6de;
+  --white: #ffffff;
+  --background: #ffffff;
+  --text-dark: #333;
+  --text-muted: #555;
+  --text-light: #999;
+  --padding-desktop: 60px 90px;
+  --padding-mobile: 30px 20px;
+  --border-radius: 12px;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Segoe UI', sans-serif;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--text-dark);
+}
+
+.category-page {
+  padding: var(--padding-desktop);
+}
+
+.category-page-title {
+  font-size: 32px;
+  color: var(--primary);
+  margin-bottom: 30px;
+}
+
+@media (max-width: 768px) {
+  .category-page {
+    padding: var(--padding-mobile);
+  }
+}

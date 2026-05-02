@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom'
+
 const categories = [
   { id: 1, name: "Bows", icon: "🎀" },
   { id: 2, name: "Bracelets", icon: "📿" },
@@ -8,18 +10,20 @@ const categories = [
 function CategoriesSection() {
   return (
     <div className="categories-section">
-
       <h2>Shop by Category</h2>
-
       <div className="categories-grid">
         {categories.map((cat) => (
-          <div className="category-card" key={cat.id}>
+          <Link
+            to={`/category/${cat.name}`}
+            key={cat.id}
+            className="category-card"
+            style={{ textDecoration: 'none' }}
+          >
             <span className="category-icon">{cat.icon}</span>
             <p>{cat.name}</p>
-          </div>
+          </Link>
         ))}
       </div>
-
     </div>
   )
 }
