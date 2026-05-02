@@ -7,7 +7,8 @@ import ProductSection from "./customer-side/components/ProductSection";
 import CategoriesSection from "./customer-side/components/CategoriesSection";
 import ReviewsSection from "./customer-side/components/ReviewsSection";
 import Footer from "./customer-side/components/Footer";
-import CategoryPage from './customer-side/pages/CategoryPage'
+import CategoryPage from './customer-side/pages/CategoryPage';
+import AdminRoutes from "./admin-side/AdminRoutes";
 
 import "./customer-side/styles/Navbar.css";
 import "./customer-side/styles/HeroSection.css";
@@ -29,14 +30,23 @@ function HomePage() {
 
 function App() {
   return (
-    <div>
-      <Navbar />
       <Routes>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/category/:categoryName" element={<CategoryPage />} />
+        <Route path="/" element={
+          <>
+            <Navbar />
+            <HomePage />
+            <Footer />
+          </>
+        } />
+        <Route path="/category/:categoryName" element={
+          <>
+            <Navbar />
+            <CategoryPage />
+            <Footer />
+          </>
+        } />
+        <Route path="/admin/*" element={<AdminRoutes />} />
       </Routes>
-      <Footer />
-    </div>
   )
 }
 
