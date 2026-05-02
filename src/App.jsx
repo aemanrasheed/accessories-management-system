@@ -12,17 +12,31 @@ import "./admin-side/styles/CategoriesSection.css";
 import "./admin-side/styles/ReviewsSection.css";
 import "./admin-side/styles/Footer.css";
 
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+import AdminRoutes from "./admin-side/AdminRoutes";
+
 function App() {
   return (
-    <div>
-      <Navbar />
-      <HeroSection />
-      <ProductSection/>
-      <CategoriesSection/>
-      <ReviewsSection/>
-      <Footer/>
+    <BrowserRouter>
+      <Routes>
 
-    </div>
+        {/* Customer side */}
+        <Route path="/" element={
+          <>
+            <Navbar />
+            <HeroSection />
+            <ProductSection />
+            <CategoriesSection />
+            <ReviewsSection />
+            <Footer />
+          </>
+        } />
+
+        {/* Admin side */}
+        <Route path="/admin/*" element={<AdminRoutes />} />
+
+      </Routes>
+    </BrowserRouter>
   );
 }
 
