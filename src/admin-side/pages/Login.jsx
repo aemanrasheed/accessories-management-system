@@ -45,7 +45,6 @@ const Login = () => {
             <div className="login-divider" />
           </div>
 
-          <div className="login-signin">Sign In</div>
         </div>
 
         {/* Right Panel */}

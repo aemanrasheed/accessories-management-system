@@ -96,16 +96,7 @@
     border-radius: 2px;
   }
   
-  .login-signin {
-    position: absolute;
-    bottom: 2.5rem;
-    left: 2.5rem;
-    color: rgba(255, 255, 255, 0.95);
-    font-size: 14px;
-    font-weight: 600;
-    letter-spacing: 3px;
-    text-transform: uppercase;
-  }
+  
   
   /* Right panel */
   .login-right {
@@ -227,9 +218,7 @@
       min-height: 160px;
     }
   
-    .login-signin {
-      display: none;
-    }
+    
   
     .login-right {
       width: 100%;
