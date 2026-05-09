@@ -29,8 +29,9 @@
     font-weight: 700;
     color: #ae6b6b;
     margin: 0;
+    margin-bottom: 1rem;
   }
-  
+ 
   .products-topbar p {
     font-size: 13px;
     color: #aaa;
@@ -304,7 +305,32 @@
     color: #aaa;
     font-size: 14px;
   }
+  .badge-in-stock {
+    background: #eafaf1;
+    color: #27ae60;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 10px;
+  }
   
+  .badge-low-stock {
+    background: #fff4e0;
+    color: #f0a500;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 10px;
+  }
+  
+  .badge-out-of-stock {
+    background: #fdeef0;
+    color: #e74c3c;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 10px;
+  }
   /* ── Responsive ── */
   @media (max-width: 768px) {
     .products-layout {
@@ -373,3 +399,4 @@
       font-size: 11px;
     }
   }
+  

@@ -4,6 +4,11 @@ import Dashboard from "./pages/Dashboard";
 import Products from "./pages/Products";
 import AddProduct from "./pages/AddProduct";
 import EditProduct from "./pages/EditProduct";
+import Categories from "./pages/Categories";
+import Orders from "./pages/Orders";
+import Customers from "./pages/Customers";
+import Inventory from "./pages/Inventory";
+import Reviews from "./pages/Reviews";
 
 const AdminRoutes = () => {
   return (
@@ -13,6 +18,11 @@ const AdminRoutes = () => {
       <Route path="products" element={<Products />} />
       <Route path="products/add" element={<AddProduct />} />
       <Route path="products/edit/:id" element={<EditProduct />} />
+      <Route path="categories" element={<Categories />} />
+      <Route path="orders" element={<Orders />} />
+      <Route path="customers" element={<Customers />} />
+      <Route path="inventory" element={<Inventory />} />
+      <Route path="reviews" element={<Reviews />} />
     </Routes>
   );
 };

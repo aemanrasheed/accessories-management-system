@@ -114,7 +114,70 @@
   .sidebar-logout button:hover {
     color: white;
   }
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 300;
+    padding: 1rem;
+  }
   
+  .modal {
+    background: white;
+    border-radius: 20px;
+    padding: 2rem;
+    width: 100%;
+    max-width: 380px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+  }
+  
+  .modal h2 {
+    font-size: 18px;
+    font-weight: 700;
+    color: #ae6b6b;
+    margin: 0 0 0.5rem;
+  }
+  
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+  }
+  
+  .btn-modal-cancel {
+    background: white;
+    color: #ae6b6b;
+    border: 1.5px solid #ae6b6b;
+    padding: 10px 24px;
+    border-radius: 25px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  
+  .btn-modal-cancel:hover {
+    background: #fdf8f8;
+  }
+  
+  .btn-modal-save {
+    background: #ae6b6b;
+    color: white;
+    border: none;
+    padding: 10px 24px;
+    border-radius: 25px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  
+  .btn-modal-save:hover {
+    background: #9a5a5a;
+  }
   /* Hamburger toggle for mobile */
   .sidebar-toggle {
     display: none;
@@ -130,7 +193,49 @@
     font-size: 20px;
     color: white;
   }
+  .sidebar-profile {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 1rem 1.5rem;
+    background: rgba(255, 255, 255, 0.1);
+    margin: 0 0.75rem 0.5rem;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
   
+  .sidebar-profile:hover {
+    background: rgba(255, 255, 255, 0.2);
+  }
+  
+  .sidebar-profile-avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.3);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 16px;
+    flex-shrink: 0;
+    border: 2px solid rgba(255, 255, 255, 0.5);
+  }
+  
+  .sidebar-profile-info h4 {
+    color: white;
+    font-size: 13px;
+    font-weight: 600;
+    margin: 0;
+  }
+  
+  .sidebar-profile-info p {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 11px;
+    margin: 2px 0 0;
+  }
   /* Overlay for mobile */
   .sidebar-overlay {
     display: none;

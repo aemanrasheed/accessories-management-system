@@ -17,6 +17,12 @@ const initialProducts = [
 
 const categories = ["All", "Bows", "Bracelets", "Lockets", "Phone Charms"];
 
+const getStockStatus = (stock) => {
+  if (stock === 0) return { label: "Out of Stock", className: "badge-out-of-stock" };
+  if (stock <= 3) return { label: "Low Stock", className: "badge-low-stock" };
+  return { label: "In Stock", className: "badge-in-stock" };
+};
+
 const Products = () => {
   const navigate = useNavigate();
   const [products, setProducts] = useState(initialProducts);
@@ -42,13 +48,12 @@ const Products = () => {
     <div className="products-layout">
       <Sidebar />
 
-      <main className="products-main">
-
+      <main className="products-main page-animate">
         {/* Top Bar */}
         <div className="products-topbar">
           <div>
             <h1>Products</h1>
-            <p>Manage your handmade products</p>
+           
           </div>
         </div>
 
@@ -129,58 +134,52 @@ const Products = () => {
                 <th>Product</th>
                 <th>Category</th>
                 <th>Price</th>
-                <th>Stock</th>
-                <th>Handmade</th>
+                <th>Status</th>
                 <th>Actions</th>
               </tr>
             </thead>
             <tbody>
               {filtered.length === 0 ? (
                 <tr>
-                  <td colSpan="7">
+                  <td colSpan="6">
                     <div className="empty-state">No products found.</div>
                   </td>
                 </tr>
               ) : (
-                filtered.map((product, index) => (
-                  <tr key={product.id}>
-                    <td>{index + 1}</td>
-                    <td>
-                      <div className="product-name-cell">{product.name}</div>
-                      <div className="product-material">{product.material}</div>
-                    </td>
-                    <td>
-                      <span className="badge-category">{product.category}</span>
-                    </td>
-                    <td>Rs. {product.price}</td>
-                    <td>
-                      <span className={product.stock <= 3 ? "stock-low" : "stock-ok"}>
-                        {product.stock} {product.stock <= 3 ? "⚠️" : ""}
-                      </span>
-                    </td>
-                    <td>
-                      {product.handmade && (
-                        <span className="badge-handmade">Handmade</span>
-                      )}
-                    </td>
-                    <td>
-                      <div className="action-btns">
-                        <button
-                          className="btn-edit"
-                          onClick={() => navigate(`/admin/products/edit/${product.id}`)}
-                        >
-                          <FiEdit2 /> Edit
-                        </button>
-                        <button
-                          className="btn-delete"
-                          onClick={() => handleDelete(product.id)}
-                        >
-                          <FiTrash2 /> Delete
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))
+                filtered.map((product, index) => {
+                  const status = getStockStatus(product.stock);
+                  return (
+                    <tr key={product.id}>
+                      <td>{index + 1}</td>
+                      <td>
+                        <div className="product-name-cell">{product.name}</div>
+                      </td>
+                      <td>
+                        <span className="badge-category">{product.category}</span>
+                      </td>
+                      <td>Rs. {product.price}</td>
+                      <td>
+                        <span className={status.className}>{status.label}</span>
+                      </td>
+                      <td>
+                        <div className="action-btns">
+                          <button
+                            className="btn-edit"
+                            onClick={() => navigate(`/admin/products/edit/${product.id}`)}
+                          >
+                            <FiEdit2 /> Edit
+                          </button>
+                          <button
+                            className="btn-delete"
+                            onClick={() => handleDelete(product.id)}
+                          >
+                            <FiTrash2 /> Delete
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })
               )}
             </tbody>
           </table>

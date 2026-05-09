@@ -1,0 +1,79 @@
+/* ── Global Admin Styles ── */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+  
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #f9f4f4;
+    color: #333;
+    font-size: 14px;
+  }
+  
+  /* ── Colors ── */
+  :root {
+    --primary: #ae6b6b;
+    --primary-dark: #9a5a5a;
+    --primary-light: #fdeef0;
+    --background: #f9f4f4;
+    --white: #ffffff;
+    --text-primary: #333;
+    --text-secondary: #555;
+    --text-muted: #aaa;
+    --border: #e8d5d5;
+    --shadow: 0 4px 20px rgba(174, 107, 107, 0.08);
+  }
+  
+  /* ── Scrollbar ── */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  
+  ::-webkit-scrollbar-track {
+    background: #f9f4f4;
+  }
+  
+  ::-webkit-scrollbar-thumb {
+    background: #e8d5d5;
+    border-radius: 10px;
+  }
+  
+  ::-webkit-scrollbar-thumb:hover {
+    background: #ae6b6b;
+  }
+  
+  /* ── Links ── */
+  a {
+    text-decoration: none;
+    color: inherit;
+  }
+  
+  /* ── Buttons reset ── */
+  button {
+    font-family: inherit;
+    cursor: pointer;
+  }
+  
+  /* ── Input reset ── */
+  input, select, textarea {
+    font-family: inherit;
+  }
+  /* Page Fade-in Animation */
+@keyframes fadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  
+  .page-animate {
+    animation: fadeIn 0.3s ease forwards;
+  }
