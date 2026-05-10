@@ -12,7 +12,7 @@ import CategoryPage from "./customer-side/pages/CategoryPage";
 import AdminRoutes from "./admin-side/AdminRoutes";
 import AllProductsPage from "./customer-side/pages/AllProductsPage";
 import ProductDetailPage from "./customer-side/pages/ProductDetailPage";
-import WishlistPage from "./customer-side/pages/WishlistPage"; // NEW
+import WishlistPage from "./customer-side/pages/WishlishPage"; // NEW
 import CartPage from "./customer-side/pages/CartPage"; // NEW
 
 import "./customer-side/styles/Navbar.css";

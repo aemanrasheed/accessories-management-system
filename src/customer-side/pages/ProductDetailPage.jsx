@@ -2,6 +2,7 @@ import { useParams } from "react-router-dom";
 import { useState } from "react";
 import { products } from "../components/ProductSection";
 import "../styles/ReviewsSection.css";
+import "../styles/ProductDetailPage.css"
 
 function StarRating({ value, onChange }) {
   return (
