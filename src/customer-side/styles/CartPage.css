@@ -1,5 +1,6 @@
 .cart-page {
   padding: var(--padding-desktop);
+  min-height: 60vh;
 }
 
 .cart-layout {
@@ -174,6 +175,7 @@
 @media (max-width: 768px) {
   .cart-page {
     padding: var(--padding-mobile);
+    
   }
 
   .cart-layout {

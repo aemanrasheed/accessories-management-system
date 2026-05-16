@@ -1,7 +1,7 @@
 :root {
   --primary: #ae6b6b;
   --primary-dark: #8e5a5a;
-  --primary-light: #fdf0f4;
+  --primary-light: #915265;
   --card-border: #f0d6de;
   --white: #ffffff;
   --background: #ffffff;
@@ -27,6 +27,7 @@ body {
 
 .category-page {
   padding: var(--padding-desktop);
+  min-height: 60vh; /* ADD THIS */
 }
 
 .category-page-title {

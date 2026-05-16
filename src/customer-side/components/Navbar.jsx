@@ -1,9 +1,30 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 
 function Navbar({ liked, cart }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const navigate = useNavigate(); // ADD THIS
+  const location = useLocation(); // ADD THIS - tells us which page we are on
 
+  // ADD THIS FUNCTION
+  function handleScrollTo(sectionId) {
+    if (location.pathname !== "/") {
+      // if not on home page, go to home first then scroll
+      navigate("/");
+      setTimeout(() => {
+        const section = document.getElementById(sectionId);
+        if (section) {
+          section.scrollIntoView({ behavior: "smooth" });
+        }
+      }, 300); // wait for page to load then scroll
+    } else {
+      // already on home page, just scroll
+      const section = document.getElementById(sectionId);
+      if (section) {
+        section.scrollIntoView({ behavior: "smooth" });
+      }
+    }
+  }
   return (
     <nav className="navbar">
       <div className="navbar-left">
@@ -14,10 +35,21 @@ function Navbar({ liked, cart }) {
       </div>
 
       <div className={`navbar-links ${menuOpen ? "open" : ""}`}>
-        <Link to="/">Home</Link> {/* NEW - changed a tag to Link */}
-        <Link to="/all-products">Categories</Link>{" "}
-        {/* NEW - changed a tag to Link */}
-        <Link to="/">Contact</Link> {/* NEW - changed a tag to Link */}
+        <Link to="/">Home</Link> {/* goes to top of home page */}
+        <span
+          onClick={() => handleScrollTo("categories-section")}
+          style={{ cursor: "pointer" }}
+        >
+          Categories
+        </span>{" "}
+        {/* scrolls to categories */}
+        <span
+          onClick={() => handleScrollTo("footer-section")}
+          style={{ cursor: "pointer" }}
+        >
+          Contact
+        </span>{" "}
+        {/* scrolls to footer */}
       </div>
 
       <div className="navbar-icons">

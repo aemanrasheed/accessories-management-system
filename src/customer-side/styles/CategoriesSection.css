@@ -1,6 +1,5 @@
 .categories-section {
   padding: var(--padding-desktop);
-  background-color: var(--primary-light);
   text-align: center;
 }
 
@@ -12,8 +11,23 @@
 
 .categories-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  background-color: var(--primary-light);
+  grid-template-columns: repeat(4, 1fr);
   gap: 20px;
+  padding: 40px 30px;
+  border-radius: var(--border-radius);
+}
+
+@media (max-width: 1024px) {
+  .categories-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .categories-grid {
+    grid-template-columns: repeat(1, 1fr);
+  }
 }
 
 .category-card {

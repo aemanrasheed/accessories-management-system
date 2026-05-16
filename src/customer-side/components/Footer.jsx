@@ -1,6 +1,6 @@
 function Footer() {
   return (
-    <footer className="footer">
+    <footer className="footer" id="footer-section">
       <div className="footer-left">
         <h3>💖 About Us</h3>
         <p>Handcrafted accessories made with love.</p>

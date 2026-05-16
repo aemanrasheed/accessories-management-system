@@ -1,5 +1,5 @@
-import { Routes, Route } from "react-router-dom";
-import { useState } from "react"; // NEW
+import { Routes, Route, useLocation } from "react-router-dom";
+import { useState, useEffect } from "react";
 import "./customer-side/styles/global.css";
 
 import Navbar from "./customer-side/components/Navbar";
@@ -12,8 +12,8 @@ import CategoryPage from "./customer-side/pages/CategoryPage";
 import AdminRoutes from "./admin-side/AdminRoutes";
 import AllProductsPage from "./customer-side/pages/AllProductsPage";
 import ProductDetailPage from "./customer-side/pages/ProductDetailPage";
-import WishlistPage from "./customer-side/pages/WishlishPage"; // NEW
-import CartPage from "./customer-side/pages/CartPage"; // NEW
+import WishlistPage from "./customer-side/pages/WishlishPage";
+import CartPage from "./customer-side/pages/CartPage";
 
 import "./customer-side/styles/Navbar.css";
 import "./customer-side/styles/HeroSection.css";
@@ -22,25 +22,34 @@ import "./customer-side/styles/CategoriesSection.css";
 import "./customer-side/styles/ReviewsSection.css";
 import "./customer-side/styles/Footer.css";
 
+// OUTSIDE App function
+function ScrollToTop() {
+  const { pathname } = useLocation()
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [pathname])
+  return null
+}
+
+// OUTSIDE App function
 function HomePage({ liked, toggleLike }) {
-  // NEW - added liked and toggleLike
   return (
     <div>
       <HeroSection />
-      <ProductSection liked={liked} toggleLike={toggleLike} />{" "}
-      {/* NEW - passing liked and toggleLike */}
-      <CategoriesSection />
+      <ProductSection liked={liked} toggleLike={toggleLike} />
+      <div id="categories-section">
+        <CategoriesSection />
+      </div>
       <ReviewsSection />
     </div>
   );
 }
 
 function App() {
-  const [liked, setLiked] = useState([]); // NEW
-  const [cart, setCart] = useState([]); // NEW
+  const [liked, setLiked] = useState([]);
+  const [cart, setCart] = useState([]);
 
   function toggleLike(product) {
-    // NEW
     const exists = liked.find((p) => p.id === product.id);
     if (exists) {
       setLiked(liked.filter((p) => p.id !== product.id));
@@ -50,98 +59,33 @@ function App() {
   }
 
   function addToCart(product) {
-    // NEW
     const exists = cart.find((p) => p.id === product.id);
     if (exists) {
-      setCart(
-        cart.map((p) =>
-          p.id === product.id ? { ...p, quantity: p.quantity + 1 } : p,
-        ),
-      );
+      setCart(cart.map((p) =>
+        p.id === product.id ? { ...p, quantity: p.quantity + 1 } : p
+      ));
     } else {
       setCart([...cart, { ...product, quantity: 1 }]);
     }
   }
 
   function removeFromCart(id) {
-    // NEW
     setCart(cart.filter((p) => p.id !== id));
   }
 
   return (
-    <Routes>
-      <Route
-        path="/"
-        element={
-          <>
-            <Navbar liked={liked} cart={cart} />
-            <HomePage liked={liked} toggleLike={toggleLike} />
-            <Footer />
-          </>
-        }
-      />
-
-      <Route
-        path="/category/:categoryName"
-        element={
-          <>
-            <Navbar liked={liked} cart={cart} />
-            <CategoryPage liked={liked} toggleLike={toggleLike} />
-            <Footer />
-          </>
-        }
-      />
-
-      <Route
-        path="/all-products"
-        element={
-          <>
-            <Navbar liked={liked} cart={cart} />
-            <AllProductsPage liked={liked} toggleLike={toggleLike} />
-            <Footer />
-          </>
-        }
-      />
-
-      <Route
-        path="/product/:productId"
-        element={
-          <>
-            <Navbar liked={liked} cart={cart} />
-            <ProductDetailPage
-              liked={liked}
-              toggleLike={toggleLike}
-              addToCart={addToCart}
-            />
-            <Footer />
-          </>
-        }
-      />
-
-      <Route
-        path="/wishlist"
-        element={
-          <>
-            <Navbar liked={liked} cart={cart} />
-            <WishlistPage liked={liked} toggleLike={toggleLike} />
-            <Footer />
-          </>
-        }
-      />
-
-      <Route
-        path="/cart"
-        element={
-          <>
-            <Navbar liked={liked} cart={cart} />
-            <CartPage cart={cart} removeFromCart={removeFromCart} />
-            <Footer />
-          </>
-        }
-      />
-
-      <Route path="/admin/*" element={<AdminRoutes />} />
-    </Routes>
+    <>
+      <ScrollToTop />
+      <Routes>
+        <Route path="/" element={<><Navbar liked={liked} cart={cart} /><HomePage liked={liked} toggleLike={toggleLike} /><Footer /></>} />
+        <Route path="/category/:categoryName" element={<><Navbar liked={liked} cart={cart} /><CategoryPage liked={liked} toggleLike={toggleLike} /><Footer /></>} />
+        <Route path="/all-products" element={<><Navbar liked={liked} cart={cart} /><AllProductsPage liked={liked} toggleLike={toggleLike} /><Footer /></>} />
+        <Route path="/product/:productId" element={<><Navbar liked={liked} cart={cart} /><ProductDetailPage liked={liked} toggleLike={toggleLike} addToCart={addToCart} /><Footer /></>} />
+        <Route path="/wishlist" element={<><Navbar liked={liked} cart={cart} /><WishlistPage liked={liked} toggleLike={toggleLike} /><Footer /></>} />
+        <Route path="/cart" element={<><Navbar liked={liked} cart={cart} /><CartPage cart={cart} removeFromCart={removeFromCart} /><Footer /></>} />
+        <Route path="/admin/*" element={<AdminRoutes />} />
+      </Routes>
+    </>
   );
 }
 

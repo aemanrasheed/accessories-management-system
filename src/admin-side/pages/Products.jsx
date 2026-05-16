@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import Sidebar from "../components/Sidebar";
 import { FiSearch, FiPlus, FiEdit2, FiTrash2 } from "react-icons/fi";
@@ -6,43 +6,65 @@ import { FiShoppingBag, FiAlertTriangle } from "react-icons/fi";
 import { BiCategory } from "react-icons/bi";
 import "../styles/Products.css";
 
-const initialProducts = [
-  { id: 1, name: "Pearl Bow", category: "Bows", price: 350, stock: 2, material: "Satin", handmade: true },
-  { id: 2, name: "Beaded Bracelet", category: "Bracelets", price: 500, stock: 15, material: "Beads", handmade: true },
-  { id: 3, name: "Heart Locket", category: "Lockets", price: 800, stock: 1, material: "Metal", handmade: true },
-  { id: 4, name: "Star Phone Charm", category: "Phone Charms", price: 300, stock: 3, material: "Clay", handmade: true },
-  { id: 5, name: "Velvet Bow", category: "Bows", price: 400, stock: 10, material: "Velvet", handmade: true },
-  { id: 6, name: "Gold Bracelet", category: "Bracelets", price: 700, stock: 8, material: "Gold Wire", handmade: true },
-];
-
 const categories = ["All", "Bows", "Bracelets", "Lockets", "Phone Charms"];
 
 const getStockStatus = (stock) => {
-  if (stock === 0) return { label: "Out of Stock", className: "badge-out-of-stock" };
+  if (stock === 0)
+    return { label: "Out of Stock", className: "badge-out-of-stock" };
   if (stock <= 3) return { label: "Low Stock", className: "badge-low-stock" };
   return { label: "In Stock", className: "badge-in-stock" };
 };
 
 const Products = () => {
   const navigate = useNavigate();
-  const [products, setProducts] = useState(initialProducts);
+  const [products, setProducts] = useState([]);
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState("All");
 
-  const filtered = products.filter(p => {
-    const matchSearch = p.name.toLowerCase().includes(search.toLowerCase()) ||
+  const filtered = products.filter((p) => {
+    const matchSearch =
+      p.name.toLowerCase().includes(search.toLowerCase()) ||
       p.category.toLowerCase().includes(search.toLowerCase());
-    const matchCategory = activeCategory === "All" || p.category === activeCategory;
+    const matchCategory =
+      activeCategory === "All" || p.category === activeCategory;
     return matchSearch && matchCategory;
   });
 
-  const lowStockCount = products.filter(p => p.stock <= 3).length;
+  const lowStockCount = products.filter((p) => p.stock <= 3).length;
 
-  const handleDelete = (id) => {
+  // const handleDelete = (id) => {
+  //   if (window.confirm("Are you sure you want to delete this product?")) {
+  //     setProducts(products.filter((p) => p.id !== id));
+  //   }
+  // };
+
+  const handleDelete = async (id) => {
     if (window.confirm("Are you sure you want to delete this product?")) {
-      setProducts(products.filter(p => p.id !== id));
+      try {
+        const response = await fetch(
+          `http://localhost:5000/api/products/${id}`,
+          {
+            method: "DELETE",
+          },
+        );
+
+        if (response.ok) {
+          setProducts(products.filter((p) => p._id !== id));
+        } else {
+          alert("Failed to delete product");
+        }
+      } catch (error) {
+        alert("Something went wrong!");
+      }
     }
   };
+
+  useEffect(() => {
+    fetch("http://localhost:5000/api/products")
+      .then((res) => res.json())
+      .then((data) => setProducts(data))
+      .catch((err) => console.log(err));
+  }, []);
 
   return (
     <div className="products-layout">
@@ -53,14 +75,16 @@ const Products = () => {
         <div className="products-topbar">
           <div>
             <h1>Products</h1>
-           
           </div>
         </div>
 
         {/* Stat Cards */}
         <div className="products-stat-row">
           <div className="products-stat-card">
-            <div className="products-stat-icon" style={{ background: "#fdeef0" }}>
+            <div
+              className="products-stat-icon"
+              style={{ background: "#fdeef0" }}
+            >
               <FiShoppingBag style={{ color: "#ae6b6b" }} />
             </div>
             <div>
@@ -70,7 +94,10 @@ const Products = () => {
           </div>
 
           <div className="products-stat-card">
-            <div className="products-stat-icon" style={{ background: "#f5f0ff" }}>
+            <div
+              className="products-stat-icon"
+              style={{ background: "#f5f0ff" }}
+            >
               <BiCategory style={{ color: "#7c5cbf" }} />
             </div>
             <div>
@@ -80,7 +107,10 @@ const Products = () => {
           </div>
 
           <div className="products-stat-card">
-            <div className="products-stat-icon" style={{ background: "#fff4e0" }}>
+            <div
+              className="products-stat-icon"
+              style={{ background: "#fff4e0" }}
+            >
               <FiAlertTriangle style={{ color: "#f0a500" }} />
             </div>
             <div>
@@ -92,10 +122,9 @@ const Products = () => {
 
         {/* Actions Row */}
         <div className="products-actions">
-
           {/* Category Filter */}
           <div className="category-filters">
-            {categories.map(cat => (
+            {categories.map((cat) => (
               <button
                 key={cat}
                 className={`filter-btn ${activeCategory === cat ? "active" : ""}`}
@@ -117,12 +146,14 @@ const Products = () => {
                 onChange={(e) => setSearch(e.target.value)}
               />
             </div>
-            <button className="btn-add" onClick={() => navigate("/admin/products/add")}>
+            <button
+              className="btn-add"
+              onClick={() => navigate("/admin/products/add")}
+            >
               <FiPlus />
               Add Product
             </button>
           </div>
-
         </div>
 
         {/* Table */}
@@ -149,13 +180,15 @@ const Products = () => {
                 filtered.map((product, index) => {
                   const status = getStockStatus(product.stock);
                   return (
-                    <tr key={product.id}>
+                    <tr key={product._id}>
                       <td>{index + 1}</td>
                       <td>
                         <div className="product-name-cell">{product.name}</div>
                       </td>
                       <td>
-                        <span className="badge-category">{product.category}</span>
+                        <span className="badge-category">
+                          {product.category}
+                        </span>
                       </td>
                       <td>Rs. {product.price}</td>
                       <td>
@@ -165,13 +198,15 @@ const Products = () => {
                         <div className="action-btns">
                           <button
                             className="btn-edit"
-                            onClick={() => navigate(`/admin/products/edit/${product.id}`)}
+                            onClick={() =>
+                              navigate(`/admin/products/edit/${product._id}`)
+                            }
                           >
                             <FiEdit2 /> Edit
                           </button>
                           <button
                             className="btn-delete"
-                            onClick={() => handleDelete(product.id)}
+                            onClick={() => handleDelete(product._id)}
                           >
                             <FiTrash2 /> Delete
                           </button>
@@ -184,7 +219,6 @@ const Products = () => {
             </tbody>
           </table>
         </div>
-
       </main>
     </div>
   );

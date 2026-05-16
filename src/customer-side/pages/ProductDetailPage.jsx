@@ -1,8 +1,7 @@
-import { useParams } from "react-router-dom";
-import { useState } from "react";
-import { products } from "../components/ProductSection";
+import { useParams, useNavigate } from "react-router-dom";
+import { useState, useEffect } from "react";
 import "../styles/ReviewsSection.css";
-import "../styles/ProductDetailPage.css"
+import "../styles/ProductDetailPage.css";
 
 function StarRating({ value, onChange }) {
   return (
@@ -22,31 +21,11 @@ function StarRating({ value, onChange }) {
 
 function ProductDetailPage({ liked, toggleLike, addToCart }) {
   const { productId } = useParams();
-  const product = products.find((p) => p.id === parseInt(productId));
+  const navigate = useNavigate();
 
-  const [reviews, setReviews] = useState([
-    {
-      id: 1,
-      name: "Sara K.",
-      comment: "Absolutely love this! Great quality.",
-      stars: 5,
-    },
-    { id: 2, name: "Hina M.", comment: "So pretty and well made!", stars: 5 },
-    {
-      id: 3,
-      name: "Fatima R.",
-      comment: "Got a custom locket and it exceeded my expectations!",
-      stars: 4,
-    },
-    {
-      id: 4,
-      name: "Ayesha M.",
-      comment: "Beautiful quality, will order again!",
-      stars: 5,
-    },
-    { id: 5, name: "Zara K.", comment: "Loved it so much!", stars: 4 },
-  ]);
-
+  const [product, setProduct] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [reviews, setReviews] = useState([]);
   const [name, setName] = useState("");
   const [comment, setComment] = useState("");
   const [stars, setStars] = useState(0);
@@ -54,17 +33,57 @@ function ProductDetailPage({ liked, toggleLike, addToCart }) {
 
   const currentReviews = reviews.slice(startIndex, startIndex + 3);
 
-  function handleSubmit() {
-    if (name === "" || comment === "" || stars === 0) return;
-    setReviews([...reviews, { id: reviews.length + 1, name, comment, stars }]);
-    setName("");
-    setComment("");
-    setStars(0);
+  // fetch product - redirect to home if not found
+  useEffect(() => {
+    fetch(`http://localhost:5000/api/products/${productId}`)
+      .then(res => res.json())
+      .then(data => {
+        if (data._id) {
+          setProduct(data)
+        } else {
+          navigate('/') // redirect if product deleted
+        }
+        setLoading(false)
+      })
+      .catch(err => {
+        navigate('/') // redirect on error
+      })
+  }, [productId])
+
+  // fetch reviews for this specific product
+  useEffect(() => {
+    fetch(`http://localhost:5000/api/reviews/${productId}`)
+      .then(res => res.json())
+      .then(data => setReviews(data))
+      .catch(err => console.log(err))
+  }, [productId])
+
+  async function handleSubmit() {
+    if (name === "" || comment === "" || stars === 0) return
+    try {
+      const response = await fetch('http://localhost:5000/api/reviews', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          productId: productId,
+          productName: product.name,
+          name: name,
+          comment: comment,
+          stars: stars
+        })
+      })
+      const newReview = await response.json()
+      setReviews([...reviews, newReview])
+      setName("")
+      setComment("")
+      setStars(0)
+    } catch (error) {
+      alert('Something went wrong!')
+    }
   }
 
-  if (!product) {
-    return <h2 style={{ padding: "60px 90px" }}>Product not found!</h2>;
-  }
+  if (loading) return <h2 style={{ padding: "60px 90px" }}>Loading...</h2>
+  if (!product) return <h2 style={{ padding: "60px 90px" }}>Product not found!</h2>
 
   return (
     <div className="product-detail-page">
@@ -83,16 +102,13 @@ function ProductDetailPage({ liked, toggleLike, addToCart }) {
           </div>
           <button
             className="product-detail-btn"
-            onClick={() =>
-              addToCart({
-                // NEW - addToCart on click
-                id: product.id,
-                name: product.name,
-                price: product.price,
-                image: product.image,
-                category: product.category,
-              })
-            }
+            onClick={() => addToCart({
+              id: product._id,
+              name: product.name,
+              price: product.price,
+              image: product.image,
+              category: product.category,
+            })}
           >
             Add to Cart
           </button>
@@ -125,41 +141,31 @@ function ProductDetailPage({ liked, toggleLike, addToCart }) {
       <div className="product-reviews">
         <h2>Customer Reviews</h2>
 
-        <div className="reviews-carousel">
-          <div className="reviews-grid">
-            {currentReviews.map((review) => (
-              <div className="review-card" key={review.id}>
-                <div className="star-display">
-                  {[1, 2, 3, 4, 5].map((star) => (
-                    <span
-                      key={star}
-                      className={star <= review.stars ? "star filled" : "star"}
-                    >
-                      ★
-                    </span>
-                  ))}
+        {reviews.length === 0 ? (
+          <p style={{ textAlign: 'center', color: '#999', padding: '20px' }}>
+            No reviews yet. Be the first to review!
+          </p>
+        ) : (
+          <div className="reviews-carousel">
+            <div className="reviews-grid">
+              {currentReviews.map((review) => (
+                <div className="review-card" key={review._id}>
+                  <div className="star-display">
+                    {[1, 2, 3, 4, 5].map((star) => (
+                      <span key={star} className={star <= review.stars ? "star filled" : "star"}>★</span>
+                    ))}
+                  </div>
+                  <p className="review-text">{review.comment}</p>
+                  <p className="review-name">— {review.name}</p>
                 </div>
-                <p className="review-text">{review.comment}</p>
-                <p className="review-name">— {review.name}</p>
-              </div>
-            ))}
+              ))}
+            </div>
+            <div className="reviews-pagination">
+              <button onClick={() => setStartIndex(startIndex - 1)} disabled={startIndex === 0}>‹</button>
+              <button onClick={() => setStartIndex(startIndex + 1)} disabled={startIndex + 3 >= reviews.length}>›</button>
+            </div>
           </div>
-
-          <div className="reviews-pagination">
-            <button
-              onClick={() => setStartIndex(startIndex - 1)}
-              disabled={startIndex === 0}
-            >
-              ‹
-            </button>
-            <button
-              onClick={() => setStartIndex(startIndex + 1)}
-              disabled={startIndex + 3 >= reviews.length}
-            >
-              ›
-            </button>
-          </div>
-        </div>
+        )}
       </div>
     </div>
   );

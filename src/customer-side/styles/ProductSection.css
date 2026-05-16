@@ -1,5 +1,6 @@
 .product-section {
   padding: var(--padding-desktop);
+  text-align: center;
 }
 
 .section-header {
@@ -7,11 +8,13 @@
   justify-content: space-between;
   align-items: center;
   margin-bottom: 30px;
+  
 }
 
 .section-header h2 {
   font-size: 28px;
   color: var(--primary);
+  
 }
 
 .view-all {

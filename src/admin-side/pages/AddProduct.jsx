@@ -13,6 +13,7 @@ const AddProduct = () => {
     stock: "",
     material: "",
     description: "",
+    image: null,
     handmade: true,
   });
 
@@ -24,11 +25,39 @@ const AddProduct = () => {
     });
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    // Will connect to backend later
-    alert("Product added successfully!");
-    navigate("/admin/products");
+    console.log("Submit fired!"); // ADD THIS
+
+    try {
+      const formDataToSend = new FormData();
+      formDataToSend.append("name", formData.name);
+      formDataToSend.append("category", formData.category);
+      formDataToSend.append("price", formData.price);
+      formDataToSend.append("stock", formData.stock);
+      formDataToSend.append("material", formData.material);
+      formDataToSend.append("description", formData.description);
+      formDataToSend.append("handmade", formData.handmade);
+      if (formData.image) {
+        formDataToSend.append("image", formData.image);
+      }
+
+      const response = await fetch("http://localhost:5000/api/products", {
+        method: "POST",
+        body: formDataToSend,
+      });
+
+      const data = await response.json();
+
+      if (response.ok) {
+        alert("Product added successfully!");
+        navigate("/admin/products");
+      } else {
+        alert("Error: " + data.message);
+      }
+    } catch (error) {
+      alert("Something went wrong!");
+    }
   };
 
   return (
@@ -36,10 +65,12 @@ const AddProduct = () => {
       <Sidebar />
 
       <main className="productform-main">
-
         {/* Top Bar */}
         <div className="productform-topbar">
-          <button className="btn-back" onClick={() => navigate("/admin/products")}>
+          <button
+            className="btn-back"
+            onClick={() => navigate("/admin/products")}
+          >
             <FiArrowLeft /> Back
           </button>
           <div>
@@ -52,7 +83,6 @@ const AddProduct = () => {
         <div className="productform-card">
           <form onSubmit={handleSubmit}>
             <div className="form-grid">
-
               <div className="form-group">
                 <label>Product Name *</label>
                 <input
@@ -117,6 +147,21 @@ const AddProduct = () => {
               </div>
 
               <div className="form-group">
+                <label>Product Image</label>
+                <input
+                  type="file"
+                  name="image"
+                  accept="image/*"
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      image: e.target.files[0],
+                    })
+                  }
+                />
+              </div>
+
+              <div className="form-group">
                 <label>Handmade</label>
                 <div className="checkbox-group">
                   <input
@@ -139,7 +184,6 @@ const AddProduct = () => {
                   placeholder="Write a short description of the product..."
                 />
               </div>
-
             </div>
 
             <div className="form-actions">
@@ -154,10 +198,8 @@ const AddProduct = () => {
                 Save Product
               </button>
             </div>
-
           </form>
         </div>
-
       </main>
     </div>
   );

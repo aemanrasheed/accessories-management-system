@@ -5,6 +5,11 @@
   padding: 20px 40px;
   background-color: var(--primary);
   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+  
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+
 }
 
 .navbar-logo {
@@ -81,4 +86,15 @@
   .navbar-links.open {
     display: flex;
   }
+}
+
+.navbar-links span {
+  color: white;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.navbar-links span:hover {
+  color: var(--primary-dark);
 }

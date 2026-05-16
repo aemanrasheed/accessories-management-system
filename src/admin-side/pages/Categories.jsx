@@ -1,31 +1,28 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Sidebar from "../components/Sidebar";
 import { FiPlus, FiEdit2, FiTrash2, FiSearch } from "react-icons/fi";
 import { BiCategory } from "react-icons/bi";
 import { FiShoppingBag } from "react-icons/fi";
 import "../styles/Categories.css";
 
-const initialCategories = [
-  { id: 1, name: "Bows", icon: "🎀", productCount: 12 },
-  { id: 2, name: "Bracelets", icon: "💫", productCount: 8 },
-  { id: 3, name: "Lockets", icon: "🔮", productCount: 5 },
-  { id: 4, name: "Phone Charms", icon: "📱", productCount: 9 },
-];
-
 const Categories = () => {
-  const [categories, setCategories] = useState(initialCategories);
+  const [categories, setCategories] = useState([]);
   const [showModal, setShowModal] = useState(false);
   const [editingCategory, setEditingCategory] = useState(null);
   const [formData, setFormData] = useState({ name: "", icon: "" });
   const [search, setSearch] = useState("");
 
+  // ADDED: fetch categories from backend when page loads
+  useEffect(() => {
+    fetch('http://localhost:5000/api/categories')
+      .then(res => res.json())
+      .then(data => setCategories(data))
+      .catch(err => console.log(err))
+  }, [])
+
   const filtered = categories.filter(cat =>
     cat.name.toLowerCase().includes(search.toLowerCase())
   );
-
-  const mostPopular = categories.length > 0
-    ? categories.reduce((a, b) => a.productCount > b.productCount ? a : b).name
-    : "N/A";
 
   const handleOpenAdd = () => {
     setEditingCategory(null);
@@ -49,29 +46,48 @@ const Categories = () => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  const handleSave = (e) => {
+  // UPDATED: saves to backend
+  const handleSave = async (e) => {
     e.preventDefault();
-    if (editingCategory) {
-      setCategories(categories.map(cat =>
-        cat.id === editingCategory.id
-          ? { ...cat, name: formData.name, icon: formData.icon }
-          : cat
-      ));
-    } else {
-      const newCategory = {
-        id: categories.length + 1,
-        name: formData.name,
-        icon: formData.icon,
-        productCount: 0,
-      };
-      setCategories([...categories, newCategory]);
+    try {
+      if (editingCategory) {
+        // UPDATE existing category
+        const response = await fetch(`http://localhost:5000/api/categories/${editingCategory._id}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(formData)
+        })
+        const updated = await response.json()
+        setCategories(categories.map(cat =>
+          cat._id === editingCategory._id ? updated : cat
+        ))
+      } else {
+        // ADD new category
+        const response = await fetch('http://localhost:5000/api/categories', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(formData)
+        })
+        const newCategory = await response.json()
+        setCategories([...categories, newCategory])
+      }
+      handleClose()
+    } catch (error) {
+      alert('Something went wrong!')
     }
-    handleClose();
   };
 
-  const handleDelete = (id) => {
+  // UPDATED: deletes from backend
+  const handleDelete = async (id) => {
     if (window.confirm("Are you sure you want to delete this category?")) {
-      setCategories(categories.filter(cat => cat.id !== id));
+      try {
+        await fetch(`http://localhost:5000/api/categories/${id}`, {
+          method: 'DELETE'
+        })
+        setCategories(categories.filter(cat => cat._id !== id))
+      } catch (error) {
+        alert('Something went wrong!')
+      }
     }
   };
 
@@ -81,12 +97,10 @@ const Categories = () => {
 
       <main className="categories-main page-animate">
 
-        {/* Top Bar */}
         <div className="categories-topbar">
           <h1>Categories</h1>
         </div>
 
-        {/* Stat Cards */}
         <div className="categories-stat-row">
           <div className="categories-stat-card">
             <div className="categories-stat-icon" style={{ background: "#f5f0ff" }}>
@@ -103,23 +117,12 @@ const Categories = () => {
               <FiShoppingBag style={{ color: "#ae6b6b" }} />
             </div>
             <div>
-              <h3>{categories.reduce((sum, cat) => sum + cat.productCount, 0)}</h3>
+              <h3>0</h3>
               <p>Total Products</p>
-            </div>
-          </div>
-
-          <div className="categories-stat-card">
-            <div className="categories-stat-icon" style={{ background: "#eafaf1" }}>
-              <FiShoppingBag style={{ color: "#27ae60" }} />
-            </div>
-            <div>
-              <h3>{mostPopular}</h3>
-              <p>Most Products</p>
             </div>
           </div>
         </div>
 
-        {/* Actions Row */}
         <div className="categories-actions">
           <div className="products-search">
             <FiSearch style={{ color: "#aaa" }} />
@@ -135,7 +138,6 @@ const Categories = () => {
           </button>
         </div>
 
-        {/* Table */}
         <div className="categories-card">
           <table className="categories-table">
             <thead>
@@ -143,32 +145,28 @@ const Categories = () => {
                 <th>#</th>
                 <th>Icon</th>
                 <th>Category Name</th>
-                <th>Products</th>
                 <th>Actions</th>
               </tr>
             </thead>
             <tbody>
               {filtered.length === 0 ? (
                 <tr>
-                  <td colSpan="5">
+                  <td colSpan="4">
                     <div className="empty-state">No categories found.</div>
                   </td>
                 </tr>
               ) : (
                 filtered.map((cat, index) => (
-                  <tr key={cat.id}>
+                  <tr key={cat._id}>
                     <td>{index + 1}</td>
                     <td className="category-icon-cell">{cat.icon}</td>
                     <td className="category-name-cell">{cat.name}</td>
-                    <td>
-                      <span className="category-count">{cat.productCount} Products</span>
-                    </td>
                     <td>
                       <div className="action-btns">
                         <button className="btn-edit" onClick={() => handleOpenEdit(cat)}>
                           <FiEdit2 /> Edit
                         </button>
-                        <button className="btn-delete" onClick={() => handleDelete(cat.id)}>
+                        <button className="btn-delete" onClick={() => handleDelete(cat._id)}>
                           <FiTrash2 /> Delete
                         </button>
                       </div>
@@ -182,13 +180,11 @@ const Categories = () => {
 
       </main>
 
-      {/* Modal */}
       {showModal && (
         <div className="modal-overlay" onClick={handleClose}>
           <div className="modal" onClick={(e) => e.stopPropagation()}>
             <h2>{editingCategory ? "Edit Category" : "Add Category"}</h2>
             <form className="modal-form" onSubmit={handleSave}>
-
               <div>
                 <label>Category Name *</label>
                 <input
@@ -200,7 +196,6 @@ const Categories = () => {
                   required
                 />
               </div>
-
               <div>
                 <label>Icon (Emoji) *</label>
                 <input
@@ -212,7 +207,6 @@ const Categories = () => {
                   required
                 />
               </div>
-
               <div className="modal-actions">
                 <button type="button" className="btn-modal-cancel" onClick={handleClose}>
                   Cancel
@@ -221,7 +215,6 @@ const Categories = () => {
                   {editingCategory ? "Update" : "Save"}
                 </button>
               </div>
-
             </form>
           </div>
         </div>

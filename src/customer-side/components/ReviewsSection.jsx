@@ -1,22 +1,34 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
-const reviews = [
-  { id: 1, name: "Sara K.", review: "Absolutely love my pearl bow! The quality is amazing.", stars: 5 },
-  { id: 2, name: "Hina M.", review: "The beaded bracelet is so pretty and well made. Will order again!", stars: 5 },
-  { id: 3, name: "Fatima R.", review: "Got a custom locket and it exceeded my expectations!", stars: 5 },
-  { id: 4, name: "Ayesha M.", review: "Beautiful quality, will order again!", stars: 4 },
-  { id: 5, name: "Zara K.", review: "Loved it so much, great packaging too!", stars: 5 },
-  { id: 6, name: "Sana R.", review: "Amazing handcrafted pieces, very elegant!", stars: 4 },
-]
 
 function ReviewsSection() {
+    // CHANGED: fetch all reviews from backend
+  const [reviews, setReviews] = useState([])
   const [startIndex, setStartIndex] = useState(0)
 
+    // ADDED: fetch all reviews from backend when page loads
+  useEffect(() => {
+    fetch('http://localhost:5000/api/reviews')
+      .then(res => res.json())
+      .then(data => setReviews(data))
+      .catch(err => console.log(err))
+  }, [])
+
+    if (reviews.length === 0) {
+    return (
+      <div className="reviews-section">
+        <h2>Customer Reviews</h2>
+        <p style={{ textAlign: 'center', color: '#999', padding: '20px' }}>
+          No reviews yet!
+        </p>
+      </div>
+    )
+  }
   const currentReviews = reviews.slice(startIndex, startIndex + 3)
 
   return (
     <div className="reviews-section">
-      <h2>What Our Customers Say</h2>
+      <h2>Customers Reviews</h2>
 
       <div className="reviews-carousel">
         <div className="reviews-grid">
@@ -27,7 +39,7 @@ function ReviewsSection() {
                   <span key={star} className={star <= review.stars ? "star filled" : "star"}>★</span>
                 ))}
               </div>
-              <p className="review-text">{review.review}</p>
+              <p className="review-text">{review.comment}</p>
               <p className="review-name">— {review.name}</p>
             </div>
           ))}

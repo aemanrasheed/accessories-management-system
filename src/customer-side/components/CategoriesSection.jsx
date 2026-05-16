@@ -1,23 +1,27 @@
-import { Link } from 'react-router-dom'
-
-const categories = [
-  { id: 1, name: "Bows", icon: "🎀" },
-  { id: 2, name: "Bracelets", icon: "📿" },
-  { id: 3, name: "Lockets", icon: "💛" },
-  { id: 4, name: "Phone Charms", icon: "📱" },
-]
+import { Link } from "react-router-dom";
+import { useState, useEffect } from "react";
 
 function CategoriesSection() {
+  // ADDED: fetch categories from backend
+  const [categories, setCategories] = useState([]);
+
+  useEffect(() => {
+    fetch("http://localhost:5000/api/categories")
+      .then((res) => res.json())
+      .then((data) => setCategories(data))
+      .catch((err) => console.log(err));
+  }, []);
+
   return (
     <div className="categories-section">
-      <h2>Shop by Category</h2>
+      <h2>Categories</h2>
       <div className="categories-grid">
         {categories.map((cat) => (
           <Link
             to={`/category/${cat.name}`}
             key={cat.id}
             className="category-card"
-            style={{ textDecoration: 'none' }}
+            style={{ textDecoration: "none" }}
           >
             <span className="category-icon">{cat.icon}</span>
             <p>{cat.name}</p>
@@ -25,7 +29,7 @@ function CategoriesSection() {
         ))}
       </div>
     </div>
-  )
+  );
 }
 
-export default CategoriesSection
+export default CategoriesSection;
