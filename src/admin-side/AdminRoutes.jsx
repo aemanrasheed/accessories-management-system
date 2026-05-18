@@ -7,8 +7,8 @@ import EditProduct from "./pages/EditProduct";
 import Categories from "./pages/Categories";
 import Orders from "./pages/Orders";
 import Customers from "./pages/Customers";
-import Inventory from "./pages/Inventory";
 import Reviews from "./pages/Reviews";
+import OrderDetail from "./pages/OrderDetail";
 
 const AdminRoutes = () => {
   return (
@@ -21,7 +21,7 @@ const AdminRoutes = () => {
       <Route path="categories" element={<Categories />} />
       <Route path="orders" element={<Orders />} />
       <Route path="customers" element={<Customers />} />
-      <Route path="inventory" element={<Inventory />} />
+      <Route path="orders/:id" element={<OrderDetail />} />
       <Route path="reviews" element={<Reviews />} />
     </Routes>
   );

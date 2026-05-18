@@ -2,7 +2,6 @@ import { useState, useEffect } from "react";
 import Sidebar from "../components/Sidebar";
 import { FiPlus, FiEdit2, FiTrash2, FiSearch } from "react-icons/fi";
 import { BiCategory } from "react-icons/bi";
-import { FiShoppingBag } from "react-icons/fi";
 import "../styles/Categories.css";
 
 const Categories = () => {
@@ -12,15 +11,14 @@ const Categories = () => {
   const [formData, setFormData] = useState({ name: "", icon: "" });
   const [search, setSearch] = useState("");
 
-  // ADDED: fetch categories from backend when page loads
   useEffect(() => {
-    fetch('http://localhost:5000/api/categories')
-      .then(res => res.json())
-      .then(data => setCategories(data))
-      .catch(err => console.log(err))
-  }, [])
+    fetch("http://localhost:5000/api/categories")
+      .then((res) => res.json())
+      .then((data) => setCategories(data))
+      .catch((err) => console.log(err));
+  }, []);
 
-  const filtered = categories.filter(cat =>
+  const filtered = categories.filter((cat) =>
     cat.name.toLowerCase().includes(search.toLowerCase())
   );
 
@@ -46,47 +44,48 @@ const Categories = () => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  // UPDATED: saves to backend
   const handleSave = async (e) => {
     e.preventDefault();
     try {
       if (editingCategory) {
-        // UPDATE existing category
-        const response = await fetch(`http://localhost:5000/api/categories/${editingCategory._id}`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(formData)
-        })
-        const updated = await response.json()
-        setCategories(categories.map(cat =>
-          cat._id === editingCategory._id ? updated : cat
-        ))
+        const response = await fetch(
+          `http://localhost:5000/api/categories/${editingCategory._id}`,
+          {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(formData),
+          }
+        );
+        const updated = await response.json();
+        setCategories(
+          categories.map((cat) =>
+            cat._id === editingCategory._id ? updated : cat
+          )
+        );
       } else {
-        // ADD new category
-        const response = await fetch('http://localhost:5000/api/categories', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(formData)
-        })
-        const newCategory = await response.json()
-        setCategories([...categories, newCategory])
+        const response = await fetch("http://localhost:5000/api/categories", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(formData),
+        });
+        const newCategory = await response.json();
+        setCategories([...categories, newCategory]);
       }
-      handleClose()
+      handleClose();
     } catch (error) {
-      alert('Something went wrong!')
+      alert("Something went wrong!");
     }
   };
 
-  // UPDATED: deletes from backend
   const handleDelete = async (id) => {
     if (window.confirm("Are you sure you want to delete this category?")) {
       try {
         await fetch(`http://localhost:5000/api/categories/${id}`, {
-          method: 'DELETE'
-        })
-        setCategories(categories.filter(cat => cat._id !== id))
+          method: "DELETE",
+        });
+        setCategories(categories.filter((cat) => cat._id !== id));
       } catch (error) {
-        alert('Something went wrong!')
+        alert("Something went wrong!");
       }
     }
   };
@@ -97,10 +96,12 @@ const Categories = () => {
 
       <main className="categories-main page-animate">
 
+        {/* Top Bar */}
         <div className="categories-topbar">
           <h1>Categories</h1>
         </div>
 
+        {/* Single Stat Card */}
         <div className="categories-stat-row">
           <div className="categories-stat-card">
             <div className="categories-stat-icon" style={{ background: "#f5f0ff" }}>
@@ -111,18 +112,9 @@ const Categories = () => {
               <p>Total Categories</p>
             </div>
           </div>
-
-          <div className="categories-stat-card">
-            <div className="categories-stat-icon" style={{ background: "#fdeef0" }}>
-              <FiShoppingBag style={{ color: "#ae6b6b" }} />
-            </div>
-            <div>
-              <h3>0</h3>
-              <p>Total Products</p>
-            </div>
-          </div>
         </div>
 
+        {/* Actions */}
         <div className="categories-actions">
           <div className="products-search">
             <FiSearch style={{ color: "#aaa" }} />
@@ -138,6 +130,7 @@ const Categories = () => {
           </button>
         </div>
 
+        {/* Table */}
         <div className="categories-card">
           <table className="categories-table">
             <thead>
@@ -145,7 +138,7 @@ const Categories = () => {
                 <th>#</th>
                 <th>Icon</th>
                 <th>Category Name</th>
-                <th>Actions</th>
+                <th style={{ textAlign: "center" }}>Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -162,11 +155,17 @@ const Categories = () => {
                     <td className="category-icon-cell">{cat.icon}</td>
                     <td className="category-name-cell">{cat.name}</td>
                     <td>
-                      <div className="action-btns">
-                        <button className="btn-edit" onClick={() => handleOpenEdit(cat)}>
+                      <div className="action-btns" style={{ justifyContent: "center" }}>
+                        <button
+                          className="btn-edit"
+                          onClick={() => handleOpenEdit(cat)}
+                        >
                           <FiEdit2 /> Edit
                         </button>
-                        <button className="btn-delete" onClick={() => handleDelete(cat._id)}>
+                        <button
+                          className="btn-delete"
+                          onClick={() => handleDelete(cat._id)}
+                        >
                           <FiTrash2 /> Delete
                         </button>
                       </div>
@@ -177,9 +176,9 @@ const Categories = () => {
             </tbody>
           </table>
         </div>
-
       </main>
 
+      {/* Modal */}
       {showModal && (
         <div className="modal-overlay" onClick={handleClose}>
           <div className="modal" onClick={(e) => e.stopPropagation()}>
@@ -208,7 +207,11 @@ const Categories = () => {
                 />
               </div>
               <div className="modal-actions">
-                <button type="button" className="btn-modal-cancel" onClick={handleClose}>
+                <button
+                  type="button"
+                  className="btn-modal-cancel"
+                  onClick={handleClose}
+                >
                   Cancel
                 </button>
                 <button type="submit" className="btn-modal-save">
@@ -219,7 +222,6 @@ const Categories = () => {
           </div>
         </div>
       )}
-
     </div>
   );
 };

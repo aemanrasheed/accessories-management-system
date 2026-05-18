@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import Sidebar from "../components/Sidebar";
 import { FiSearch, FiPackage } from "react-icons/fi";
 import { MdPendingActions, MdCheckCircle, MdLocalShipping } from "react-icons/md";
@@ -14,16 +15,16 @@ const initialOrders = [
   { id: "#007", customer: "Noor F.", item: "Gold Bracelet", amount: "Rs. 700", status: "Pending", phone: "0306-7890123" },
 ];
 
-const statusFlow = {
-  "Pending": "Confirmed",
-  "Confirmed": "Delivered",
-  "Delivered": null,
-};
-
 const getBadgeClass = (status) => {
   if (status === "Pending") return "badge-pending";
   if (status === "Confirmed") return "badge-confirmed";
   if (status === "Delivered") return "badge-delivered";
+};
+
+const getSelectClass = (status) => {
+  if (status === "Pending") return "status-select status-select-pending";
+  if (status === "Confirmed") return "status-select status-select-confirmed";
+  if (status === "Delivered") return "status-select status-select-delivered";
 };
 
 const filters = ["All", "Pending", "Confirmed", "Delivered"];
@@ -32,8 +33,9 @@ const Orders = () => {
   const [orders, setOrders] = useState(initialOrders);
   const [search, setSearch] = useState("");
   const [activeFilter, setActiveFilter] = useState("All");
+  const navigate = useNavigate();
 
-  const filtered = orders.filter(o => {
+  const filtered = orders.filter((o) => {
     const matchSearch =
       o.customer.toLowerCase().includes(search.toLowerCase()) ||
       o.id.toLowerCase().includes(search.toLowerCase()) ||
@@ -42,19 +44,16 @@ const Orders = () => {
     return matchSearch && matchFilter;
   });
 
-  const handleUpdateStatus = (id) => {
-    setOrders(orders.map(o => {
-      if (o.id === id && statusFlow[o.status]) {
-        return { ...o, status: statusFlow[o.status] };
-      }
-      return o;
-    }));
+  const handleStatusChange = (id, newStatus) => {
+    setOrders(orders.map((o) =>
+      o.id === id ? { ...o, status: newStatus } : o
+    ));
   };
 
   const totalOrders = orders.length;
-  const pendingCount = orders.filter(o => o.status === "Pending").length;
-  const confirmedCount = orders.filter(o => o.status === "Confirmed").length;
-  const deliveredCount = orders.filter(o => o.status === "Delivered").length;
+  const pendingCount = orders.filter((o) => o.status === "Pending").length;
+  const confirmedCount = orders.filter((o) => o.status === "Confirmed").length;
+  const deliveredCount = orders.filter((o) => o.status === "Delivered").length;
 
   return (
     <div className="orders-layout">
@@ -73,47 +72,32 @@ const Orders = () => {
             <div className="orders-stat-icon" style={{ background: "#e8f4fd" }}>
               <FiPackage style={{ color: "#3498db" }} />
             </div>
-            <div>
-              <h3>{totalOrders}</h3>
-              <p>Total Orders</p>
-            </div>
+            <div><h3>{totalOrders}</h3><p>Total Orders</p></div>
           </div>
-
           <div className="orders-stat-card">
             <div className="orders-stat-icon" style={{ background: "#fff4e0" }}>
               <MdPendingActions style={{ color: "#f0a500" }} />
             </div>
-            <div>
-              <h3>{pendingCount}</h3>
-              <p>Pending</p>
-            </div>
+            <div><h3>{pendingCount}</h3><p>Pending</p></div>
           </div>
-
           <div className="orders-stat-card">
             <div className="orders-stat-icon" style={{ background: "#f5f0ff" }}>
               <MdCheckCircle style={{ color: "#7c5cbf" }} />
             </div>
-            <div>
-              <h3>{confirmedCount}</h3>
-              <p>Confirmed</p>
-            </div>
+            <div><h3>{confirmedCount}</h3><p>Confirmed</p></div>
           </div>
-
           <div className="orders-stat-card">
             <div className="orders-stat-icon" style={{ background: "#eafaf1" }}>
               <MdLocalShipping style={{ color: "#27ae60" }} />
             </div>
-            <div>
-              <h3>{deliveredCount}</h3>
-              <p>Delivered</p>
-            </div>
+            <div><h3>{deliveredCount}</h3><p>Delivered</p></div>
           </div>
         </div>
 
         {/* Actions Row */}
         <div className="orders-actions">
           <div className="orders-filters">
-            {filters.map(f => (
+            {filters.map((f) => (
               <button
                 key={f}
                 className={`filter-btn ${activeFilter === f ? "active" : ""}`}
@@ -123,7 +107,6 @@ const Orders = () => {
               </button>
             ))}
           </div>
-
           <div className="orders-actions-right">
             <div className="orders-search">
               <FiSearch style={{ color: "#aaa" }} />
@@ -147,7 +130,7 @@ const Orders = () => {
                 <th>Item</th>
                 <th>Amount</th>
                 <th>Status</th>
-                <th>Update Status</th>
+                <th style={{ textAlign: "center" }}>Update Status</th>
               </tr>
             </thead>
             <tbody>
@@ -159,7 +142,11 @@ const Orders = () => {
                 </tr>
               ) : (
                 filtered.map((order) => (
-                  <tr key={order.id}>
+                  <tr
+                    key={order.id}
+                    onClick={() => navigate(`/admin/orders/${order.id.replace("#", "")}`)}
+                    style={{ cursor: "pointer" }}
+                  >
                     <td className="order-id">{order.id}</td>
                     <td>
                       <div className="order-customer">{order.customer}</div>
@@ -172,16 +159,19 @@ const Orders = () => {
                         {order.status}
                       </span>
                     </td>
-                    <td>
-                      <button
-                        className="btn-status"
-                        onClick={() => handleUpdateStatus(order.id)}
-                        disabled={!statusFlow[order.status]}
+                    <td
+                      style={{ textAlign: "center" }}
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <select
+                        className={getSelectClass(order.status)}
+                        value={order.status}
+                        onChange={(e) => handleStatusChange(order.id, e.target.value)}
                       >
-                        {statusFlow[order.status]
-                          ? `Mark ${statusFlow[order.status]}`
-                          : "Completed ✓"}
-                      </button>
+                        <option value="Pending">Pending</option>
+                        <option value="Confirmed">Confirmed</option>
+                        <option value="Delivered">Delivered</option>
+                      </select>
                     </td>
                   </tr>
                 ))

@@ -6,18 +6,10 @@ import { FiShoppingBag, FiAlertTriangle } from "react-icons/fi";
 import { BiCategory } from "react-icons/bi";
 import "../styles/Products.css";
 
-const categories = ["All", "Bows", "Bracelets", "Lockets", "Phone Charms"];
-
-const getStockStatus = (stock) => {
-  if (stock === 0)
-    return { label: "Out of Stock", className: "badge-out-of-stock" };
-  if (stock <= 3) return { label: "Low Stock", className: "badge-low-stock" };
-  return { label: "In Stock", className: "badge-in-stock" };
-};
-
 const Products = () => {
   const navigate = useNavigate();
   const [products, setProducts] = useState([]);
+  const [categories, setCategories] = useState([]);
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState("All");
 
@@ -30,24 +22,32 @@ const Products = () => {
     return matchSearch && matchCategory;
   });
 
-  const lowStockCount = products.filter((p) => p.stock <= 3).length;
+  const lowStockCount = products.filter((p) => Number(p.stock) === 0).length;
 
-  // const handleDelete = (id) => {
-  //   if (window.confirm("Are you sure you want to delete this product?")) {
-  //     setProducts(products.filter((p) => p.id !== id));
-  //   }
-  // };
+  // Fetch products
+  useEffect(() => {
+    fetch("http://localhost:5000/api/products")
+      .then((res) => res.json())
+      .then((data) => setProducts(data))
+      .catch((err) => console.log(err));
+  }, []);
 
+  // Fetch categories from backend
+  useEffect(() => {
+    fetch("http://localhost:5000/api/categories")
+      .then((res) => res.json())
+      .then((data) => setCategories(["All", ...data.map((c) => c.name)]))
+      .catch((err) => console.log(err));
+  }, []);
+
+  // Delete product
   const handleDelete = async (id) => {
     if (window.confirm("Are you sure you want to delete this product?")) {
       try {
         const response = await fetch(
           `http://localhost:5000/api/products/${id}`,
-          {
-            method: "DELETE",
-          },
+          { method: "DELETE" }
         );
-
         if (response.ok) {
           setProducts(products.filter((p) => p._id !== id));
         } else {
@@ -59,12 +59,39 @@ const Products = () => {
     }
   };
 
-  useEffect(() => {
-    fetch("http://localhost:5000/api/products")
-      .then((res) => res.json())
-      .then((data) => setProducts(data))
-      .catch((err) => console.log(err));
-  }, []);
+  // Toggle stock - optimistic update
+  const handleToggle = async (product) => {
+    const newStock = Number(product.stock) === 0 ? 10 : 0;
+
+    // Update UI instantly
+    setProducts(products.map((p) =>
+      p._id === product._id ? { ...p, stock: newStock } : p
+    ));
+
+    try {
+      const response = await fetch(
+        `http://localhost:5000/api/products/${product._id}`,
+        {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ stock: newStock }),
+        }
+      );
+
+      // Revert if failed
+      if (!response.ok) {
+        setProducts(products.map((p) =>
+          p._id === product._id ? { ...p, stock: product.stock } : p
+        ));
+        alert("Failed to update stock");
+      }
+    } catch (error) {
+      setProducts(products.map((p) =>
+        p._id === product._id ? { ...p, stock: product.stock } : p
+      ));
+      alert("Something went wrong!");
+    }
+  };
 
   return (
     <div className="products-layout">
@@ -81,10 +108,7 @@ const Products = () => {
         {/* Stat Cards */}
         <div className="products-stat-row">
           <div className="products-stat-card">
-            <div
-              className="products-stat-icon"
-              style={{ background: "#fdeef0" }}
-            >
+            <div className="products-stat-icon" style={{ background: "#fdeef0" }}>
               <FiShoppingBag style={{ color: "#ae6b6b" }} />
             </div>
             <div>
@@ -94,23 +118,17 @@ const Products = () => {
           </div>
 
           <div className="products-stat-card">
-            <div
-              className="products-stat-icon"
-              style={{ background: "#f5f0ff" }}
-            >
+            <div className="products-stat-icon" style={{ background: "#f5f0ff" }}>
               <BiCategory style={{ color: "#7c5cbf" }} />
             </div>
             <div>
-              <h3>4</h3>
+              <h3>{categories.length > 0 ? categories.length - 1 : 0}</h3>
               <p>Categories</p>
             </div>
           </div>
 
           <div className="products-stat-card">
-            <div
-              className="products-stat-icon"
-              style={{ background: "#fff4e0" }}
-            >
+            <div className="products-stat-icon" style={{ background: "#fff4e0" }}>
               <FiAlertTriangle style={{ color: "#f0a500" }} />
             </div>
             <div>
@@ -165,8 +183,8 @@ const Products = () => {
                 <th>Product</th>
                 <th>Category</th>
                 <th>Price</th>
-                <th>Status</th>
-                <th>Actions</th>
+                <th style={{ textAlign: "center" }}>Status</th>
+                <th style={{ textAlign: "center" }}>Actions</th>
               </tr>
             </thead>
             <tbody>
@@ -178,7 +196,7 @@ const Products = () => {
                 </tr>
               ) : (
                 filtered.map((product, index) => {
-                  const status = getStockStatus(product.stock);
+                  const isInStock = Number(product.stock) > 0;
                   return (
                     <tr key={product._id}>
                       <td>{index + 1}</td>
@@ -186,16 +204,55 @@ const Products = () => {
                         <div className="product-name-cell">{product.name}</div>
                       </td>
                       <td>
-                        <span className="badge-category">
-                          {product.category}
-                        </span>
+                        <span className="badge-category">{product.category}</span>
                       </td>
                       <td>Rs. {product.price}</td>
                       <td>
-                        <span className={status.className}>{status.label}</span>
+                        {/* Toggle Switch - centered */}
+                        <div style={{
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          gap: "8px"
+                        }}>
+                          <div
+                            onClick={() => handleToggle(product)}
+                            style={{
+                              width: "42px",
+                              height: "22px",
+                              borderRadius: "999px",
+                              background: isInStock ? "#4caf50" : "#ccc",
+                              cursor: "pointer",
+                              position: "relative",
+                              transition: "background 0.3s",
+                              flexShrink: 0,
+                            }}
+                          >
+                            <div
+                              style={{
+                                width: "16px",
+                                height: "16px",
+                                borderRadius: "50%",
+                                background: "#fff",
+                                position: "absolute",
+                                top: "3px",
+                                left: isInStock ? "23px" : "3px",
+                                transition: "left 0.3s",
+                              }}
+                            />
+                          </div>
+                          <span style={{
+                            fontSize: "12px",
+                            fontWeight: "600",
+                            color: isInStock ? "#4caf50" : "#e74c3c",
+                            minWidth: "80px",
+                          }}>
+                            {isInStock ? "In Stock" : "Out of Stock"}
+                          </span>
+                        </div>
                       </td>
                       <td>
-                        <div className="action-btns">
+                        <div className="action-btns" style={{ justifyContent: "center" }}>
                           <button
                             className="btn-edit"
                             onClick={() =>

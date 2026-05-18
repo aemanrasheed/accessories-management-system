@@ -1,0 +1,108 @@
+.orderdetail-main {
+    margin-left: 240px;
+    flex: 1;
+    padding: 2rem;
+    overflow-x: hidden;
+    min-width: 0;
+  }
+  
+  .orderdetail-topbar {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 2rem;
+  }
+  
+  .orderdetail-topbar h1 {
+    font-size: 24px;
+    font-weight: 700;
+    color: #ae6b6b;
+    margin: 0;
+  }
+  
+  .orderdetail-topbar p {
+    font-size: 13px;
+    color: #aaa;
+    margin: 4px 0 0;
+  }
+  
+  .orderdetail-grid {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 1.5rem;
+  }
+  
+  .orderdetail-card {
+    background: white;
+    border-radius: 16px;
+    padding: 1.5rem;
+    box-shadow: 0 4px 20px rgba(174, 107, 107, 0.08);
+  }
+  
+  .orderdetail-card h2 {
+    font-size: 16px;
+    font-weight: 700;
+    color: #333;
+    margin: 0 0 1.25rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid #f5eeee;
+  }
+  
+  .orderdetail-info-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid #f9f4f4;
+    font-size: 13px;
+  }
+  
+  .orderdetail-info-row:last-child {
+    border-bottom: none;
+  }
+  
+  .orderdetail-info-row span:first-child {
+    color: #aaa;
+  }
+  
+  .orderdetail-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  
+  .orderdetail-table th {
+    text-align: left;
+    font-size: 12px;
+    color: #aaa;
+    font-weight: 600;
+    padding: 8px 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 1px solid #f5eeee;
+  }
+  
+  .orderdetail-table td {
+    padding: 12px 10px;
+    font-size: 13px;
+    color: #555;
+    border-bottom: 1px solid #f9f4f4;
+  }
+  
+  .orderdetail-table tr:last-child td {
+    border-bottom: none;
+  }
+  
+  .orderdetail-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 2px solid #f5eeee;
+    font-size: 15px;
+  }
+  
+  .orderdetail-total strong {
+    color: #ae6b6b;
+    font-size: 18px;
+  }

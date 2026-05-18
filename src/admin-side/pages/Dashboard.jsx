@@ -1,47 +1,9 @@
+import { useState, useEffect } from "react";
 import Sidebar from "../components/Sidebar";
 import StatCard from "../components/StatCard";
 import "../styles/Dashboard.css";
-import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from "recharts";
-import { FiSearch } from "react-icons/fi";
-import { FiShoppingBag, FiPackage, FiUsers, FiAlertTriangle } from "react-icons/fi";
+import { FiSearch, FiShoppingBag, FiPackage, FiUsers, FiAlertTriangle } from "react-icons/fi";
 import { useNavigate } from "react-router-dom";
-
-
-const recentOrders = [
-  { id: "#001", customer: "Sara K.", item: "Pearl Bow", status: "Delivered", amount: "Rs. 350" },
-  { id: "#002", customer: "Hina M.", item: "Beaded Bracelet", status: "Confirmed", amount: "Rs. 500" },
-  { id: "#003", customer: "Fatima R.", item: "Heart Locket", status: "Pending", amount: "Rs. 800" },
-  { id: "#004", customer: "Ayesha T.", item: "Star Phone Charm", status: "Delivered", amount: "Rs. 300" },
-  { id: "#005", customer: "Zara N.", item: "Pearl Bow", status: "Pending", amount: "Rs. 350" },
-];
-
-const lowStockItems = [
-  { name: "Pearl Bow", category: "Bows", stock: 2 },
-  { name: "Heart Locket", category: "Lockets", stock: 1 },
-  { name: "Star Phone Charm", category: "Phone Charms", stock: 3 },
-];
-
-const categories = [
-  { icon: "🎀", name: "Bows", count: 12 },
-  { icon: "💫", name: "Bracelets", count: 8 },
-  { icon: "🔮", name: "Lockets", count: 5 },
-  { icon: "📱", name: "Phone Charms", count: 9 },
-];
-
-const salesData = [
-  { month: "Jan", sales: 40 },
-  { month: "Feb", sales: 65 },
-  { month: "Mar", sales: 50 },
-  { month: "Apr", sales: 80 },
-  { month: "May", sales: 55 },
-  { month: "Jun", sales: 90 },
-  { month: "Jul", sales: 70 },
-  { month: "Aug", sales: 110 },
-  { month: "Sep", sales: 85 },
-  { month: "Oct", sales: 95 },
-  { month: "Nov", sales: 120 },
-  { month: "Dec", sales: 100 },
-];
 
 const getBadgeClass = (status) => {
   if (status === "Pending") return "badge badge-pending";
@@ -55,11 +17,57 @@ const Dashboard = () => {
   });
   const navigate = useNavigate();
 
+  // State for real data
+  const [totalProducts, setTotalProducts] = useState(0);
+  const [outOfStockItems, setOutOfStockItems] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  // Hardcoded for now (no backend routes yet)
+  const totalOrders = 128;
+  const totalCustomers = 56;
+
+  const recentOrders = [
+    { id: "#001", customer: "Sara K.", item: "Pearl Bow", status: "Delivered", amount: "Rs. 350", date: "May 1, 2026" },
+    { id: "#002", customer: "Hina M.", item: "Beaded Bracelet", status: "Confirmed", amount: "Rs. 500", date: "May 3, 2026" },
+    { id: "#003", customer: "Fatima R.", item: "Heart Locket", status: "Pending", amount: "Rs. 800", date: "May 5, 2026" },
+    { id: "#004", customer: "Ayesha T.", item: "Star Phone Charm", status: "Delivered", amount: "Rs. 300", date: "May 7, 2026" },
+    { id: "#005", customer: "Zara N.", item: "Pearl Bow", status: "Pending", amount: "Rs. 350", date: "May 9, 2026" },
+  ];
+
+  // Fetch products from backend
+  useEffect(() => {
+    const fetchProducts = async () => {
+      try {
+        const response = await fetch("http://localhost:5000/api/products");
+        const data = await response.json();
+
+        setTotalProducts(data.length);
+
+        // Filter out of stock products (stock === 0)
+        const outOfStock = data
+          .filter((product) => Number(product.stock) === 0)
+          .map((product) => ({
+            name: product.name,
+            category: product.category,
+          }));
+
+        setOutOfStockItems(outOfStock);
+      } catch (error) {
+        console.error("Error fetching products:", error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchProducts();
+  }, []);
+
   return (
     <div className="dashboard-layout">
       <Sidebar />
 
       <main className="dashboard-main page-animate">
+
         {/* Top Bar */}
         <div className="dashboard-topbar">
           <div>
@@ -79,61 +87,29 @@ const Dashboard = () => {
         </div>
 
         {/* Stat Cards */}
-        {/* Stat Cards */}
-<div className="stat-cards-row">
-  <div onClick={() => navigate("/admin/products")} style={{ cursor: "pointer" }}>
-    <StatCard icon={<FiShoppingBag />} label="Total Products" value="34" bgColor="#fdeef0" />
-  </div>
-  <div onClick={() => navigate("/admin/orders")} style={{ cursor: "pointer" }}>
-    <StatCard icon={<FiPackage />} label="Total Orders" value="128" bgColor="#e8f4fd" />
-  </div>
-  <div onClick={() => navigate("/admin/customers")} style={{ cursor: "pointer" }}>
-    <StatCard icon={<FiUsers />} label="Total Customers" value="56" bgColor="#eafaf1" />
-  </div>
-  <div onClick={() => navigate("/admin/inventory")} style={{ cursor: "pointer" }}>
-    <StatCard icon={<FiAlertTriangle />} label="Low Stock Alerts" value="3" bgColor="#fff4e0" />
-  </div>
-</div>
-        {/* Categories */}
-        <div className="categories-row">
-          {categories.map((cat) => (
-            <div className="category-card" key={cat.name}>
-              <div className="cat-icon">{cat.icon}</div>
-              <h4>{cat.name}</h4>
-              <p>{cat.count} Products</p>
-            </div>
-          ))}
-        </div>
-
-        {/* Sales Chart */}
-        <div className="dashboard-card" style={{ marginBottom: "1.25rem" }}>
-          <h2>📈 Monthly Sales Overview</h2>
-          <ResponsiveContainer width="100%" height={220}>
-            <BarChart data={salesData} barSize={28}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#f5eeee" />
-              <XAxis
-                dataKey="month"
-                tick={{ fontSize: 12, fill: "#aaa" }}
-                axisLine={false}
-                tickLine={false}
-              />
-              <YAxis
-                tick={{ fontSize: 12, fill: "#aaa" }}
-                axisLine={false}
-                tickLine={false}
-              />
-              <Tooltip
-                contentStyle={{
-                  borderRadius: "10px",
-                  border: "none",
-                  boxShadow: "0 4px 20px rgba(0,0,0,0.1)",
-                  fontSize: "13px"
-                }}
-                cursor={{ fill: "#fdf8f8" }}
-              />
-              <Bar dataKey="sales" fill="#ae6b6b" radius={[6, 6, 0, 0]} />
-            </BarChart>
-          </ResponsiveContainer>
+        <div className="stat-cards-row">
+          <div onClick={() => navigate("/admin/products")} style={{ cursor: "pointer" }}>
+            <StatCard
+              icon={<FiShoppingBag />}
+              label="Total Products"
+              value={loading ? "..." : totalProducts}
+              bgColor="#fdeef0"
+            />
+          </div>
+          <div onClick={() => navigate("/admin/orders")} style={{ cursor: "pointer" }}>
+            <StatCard icon={<FiPackage />} label="Total Orders" value={totalOrders} bgColor="#e8f4fd" />
+          </div>
+          <div onClick={() => navigate("/admin/customers")} style={{ cursor: "pointer" }}>
+            <StatCard icon={<FiUsers />} label="Total Customers" value={totalCustomers} bgColor="#eafaf1" />
+          </div>
+          <div onClick={() => navigate("/admin/inventory")} style={{ cursor: "pointer" }}>
+            <StatCard
+              icon={<FiAlertTriangle />}
+              label="Out of Stock"
+              value={loading ? "..." : outOfStockItems.length}
+              bgColor="#fff4e0"
+            />
+          </div>
         </div>
 
         {/* Bottom Row */}
@@ -149,16 +125,20 @@ const Dashboard = () => {
                   <th>Customer</th>
                   <th>Item</th>
                   <th>Amount</th>
+                  <th style={{ textAlign: "center" }}>Date</th>
                   <th>Status</th>
                 </tr>
               </thead>
               <tbody>
                 {recentOrders.map((order) => (
                   <tr key={order.id}>
-                    <td>{order.id}</td>
+                    <td style={{ color: "#ae6b6b", fontWeight: "600" }}>{order.id}</td>
                     <td>{order.customer}</td>
                     <td>{order.item}</td>
                     <td>{order.amount}</td>
+                    <td style={{ color: "#aaa", fontSize: "12px", textAlign: "center" }}>
+                      {order.date}
+                    </td>
                     <td>
                       <span className={getBadgeClass(order.status)}>
                         {order.status}
@@ -170,20 +150,35 @@ const Dashboard = () => {
             </table>
           </div>
 
-          {/* Low Stock Alerts */}
+          {/* Out of Stock */}
           <div className="dashboard-card">
-            <h2>⚠️ Low Stock Alerts</h2>
-            <div className="low-stock-list">
-              {lowStockItems.map((item) => (
-                <div className="low-stock-item" key={item.name}>
-                  <div>
-                    <div className="item-name">{item.name}</div>
-                    <div className="item-category">{item.category}</div>
+            <h2>🚫 Out of Stock</h2>
+            {loading ? (
+              <p style={{ color: "#aaa", fontSize: "14px" }}>Loading...</p>
+            ) : outOfStockItems.length === 0 ? (
+              <p style={{ color: "#aaa", fontSize: "14px" }}>No out of stock items 🎉</p>
+            ) : (
+              <div className="low-stock-list">
+                {outOfStockItems.map((item) => (
+                  <div className="low-stock-item" key={item.name}>
+                    <div>
+                      <div className="item-name">{item.name}</div>
+                      <div className="item-category">{item.category}</div>
+                    </div>
+                    <div style={{
+                      background: "#fdeef0",
+                      color: "#e74c3c",
+                      fontSize: "11px",
+                      fontWeight: "600",
+                      padding: "4px 10px",
+                      borderRadius: "10px"
+                    }}>
+                      Out of Stock
+                    </div>
                   </div>
-                  <div className="item-stock">{item.stock} left</div>
-                </div>
-              ))}
-            </div>
+                ))}
+              </div>
+            )}
           </div>
 
         </div>

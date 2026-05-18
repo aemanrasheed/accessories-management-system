@@ -1,11 +1,13 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import Sidebar from "../components/Sidebar";
-import { FiArrowLeft } from "react-icons/fi";
+import { FiArrowLeft, FiUpload } from "react-icons/fi";
 import "../styles/ProductForm.css";
 
 const AddProduct = () => {
   const navigate = useNavigate();
+  const [categories, setCategories] = useState([]);
+  const [imagePreview, setImagePreview] = useState(null);
   const [formData, setFormData] = useState({
     name: "",
     category: "",
@@ -14,21 +16,31 @@ const AddProduct = () => {
     material: "",
     description: "",
     image: null,
-    handmade: true,
   });
 
+  // Fetch categories from backend
+  useEffect(() => {
+    fetch("http://localhost:5000/api/categories")
+      .then((res) => res.json())
+      .then((data) => setCategories(data))
+      .catch((err) => console.log(err));
+  }, []);
+
   const handleChange = (e) => {
-    const { name, value, type, checked } = e.target;
-    setFormData({
-      ...formData,
-      [name]: type === "checkbox" ? checked : value,
-    });
+    const { name, value } = e.target;
+    setFormData({ ...formData, [name]: value });
+  };
+
+  const handleImageChange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      setFormData({ ...formData, image: file });
+      setImagePreview(URL.createObjectURL(file));
+    }
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log("Submit fired!"); // ADD THIS
-
     try {
       const formDataToSend = new FormData();
       formDataToSend.append("name", formData.name);
@@ -37,7 +49,7 @@ const AddProduct = () => {
       formDataToSend.append("stock", formData.stock);
       formDataToSend.append("material", formData.material);
       formDataToSend.append("description", formData.description);
-      formDataToSend.append("handmade", formData.handmade);
+      formDataToSend.append("handmade", true);
       if (formData.image) {
         formDataToSend.append("image", formData.image);
       }
@@ -67,10 +79,7 @@ const AddProduct = () => {
       <main className="productform-main">
         {/* Top Bar */}
         <div className="productform-topbar">
-          <button
-            className="btn-back"
-            onClick={() => navigate("/admin/products")}
-          >
+          <button className="btn-back" onClick={() => navigate("/admin/products")}>
             <FiArrowLeft /> Back
           </button>
           <div>
@@ -83,6 +92,8 @@ const AddProduct = () => {
         <div className="productform-card">
           <form onSubmit={handleSubmit}>
             <div className="form-grid">
+
+              {/* Product Name - no autocomplete */}
               <div className="form-group">
                 <label>Product Name *</label>
                 <input
@@ -91,10 +102,12 @@ const AddProduct = () => {
                   value={formData.name}
                   onChange={handleChange}
                   placeholder="e.g. Pearl Bow"
+                  autoComplete="off"
                   required
                 />
               </div>
 
+              {/* Category - fetched from backend */}
               <div className="form-group">
                 <label>Category *</label>
                 <select
@@ -104,13 +117,15 @@ const AddProduct = () => {
                   required
                 >
                   <option value="">Select Category</option>
-                  <option value="Bows">Bows</option>
-                  <option value="Bracelets">Bracelets</option>
-                  <option value="Lockets">Lockets</option>
-                  <option value="Phone Charms">Phone Charms</option>
+                  {categories.map((cat) => (
+                    <option key={cat._id} value={cat.name}>
+                      {cat.icon} {cat.name}
+                    </option>
+                  ))}
                 </select>
               </div>
 
+              {/* Price */}
               <div className="form-group">
                 <label>Price (Rs.) *</label>
                 <input
@@ -119,10 +134,12 @@ const AddProduct = () => {
                   value={formData.price}
                   onChange={handleChange}
                   placeholder="e.g. 350"
+                  autoComplete="off"
                   required
                 />
               </div>
 
+              {/* Stock */}
               <div className="form-group">
                 <label>Stock Quantity *</label>
                 <input
@@ -131,10 +148,12 @@ const AddProduct = () => {
                   value={formData.stock}
                   onChange={handleChange}
                   placeholder="e.g. 10"
+                  autoComplete="off"
                   required
                 />
               </div>
 
+              {/* Material - no autocomplete */}
               <div className="form-group">
                 <label>Material</label>
                 <input
@@ -143,38 +162,38 @@ const AddProduct = () => {
                   value={formData.material}
                   onChange={handleChange}
                   placeholder="e.g. Satin, Velvet, Beads"
+                  autoComplete="off"
                 />
               </div>
 
+              {/* Product Image - styled */}
               <div className="form-group">
                 <label>Product Image</label>
-                <input
-                  type="file"
-                  name="image"
-                  accept="image/*"
-                  onChange={(e) =>
-                    setFormData({
-                      ...formData,
-                      image: e.target.files[0],
-                    })
-                  }
-                />
-              </div>
-
-              <div className="form-group">
-                <label>Handmade</label>
-                <div className="checkbox-group">
+                <label className="file-upload-box">
                   <input
-                    type="checkbox"
-                    name="handmade"
-                    id="handmade"
-                    checked={formData.handmade}
-                    onChange={handleChange}
+                    type="file"
+                    name="image"
+                    accept="image/*"
+                    onChange={handleImageChange}
+                    style={{ display: "none" }}
                   />
-                  <label htmlFor="handmade">This is a handmade product</label>
-                </div>
+                  {imagePreview ? (
+                    <img
+                      src={imagePreview}
+                      alt="Preview"
+                      className="file-upload-preview"
+                    />
+                  ) : (
+                    <div className="file-upload-placeholder">
+                      <FiUpload size={22} color="#ae6b6b" />
+                      <span>Click to upload image</span>
+                      <small>PNG, JPG, WEBP supported</small>
+                    </div>
+                  )}
+                </label>
               </div>
 
+              {/* Description - full width */}
               <div className="form-group full-width">
                 <label>Description</label>
                 <textarea
@@ -182,8 +201,10 @@ const AddProduct = () => {
                   value={formData.description}
                   onChange={handleChange}
                   placeholder="Write a short description of the product..."
+                  autoComplete="off"
                 />
               </div>
+
             </div>
 
             <div className="form-actions">

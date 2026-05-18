@@ -75,7 +75,10 @@
     width: 100%;
     background: transparent;
   }
-  
+  .orders-table th,
+.orders-table td {
+  white-space: nowrap;
+}
   @media (max-width: 768px) {
     .topbar-search {
       display: none;

@@ -11,7 +11,6 @@ const navLinks = [
   { icon: <BiCategory />, label: "Categories", path: "/admin/categories" },
   { icon: <FiPackage />, label: "Orders", path: "/admin/orders" },
   { icon: <FiUsers />, label: "Customers", path: "/admin/customers" },
-  { icon: <MdInventory />, label: "Inventory", path: "/admin/inventory" },
   { icon: <MdRateReview />, label: "Reviews", path: "/admin/reviews" },
 ];
 

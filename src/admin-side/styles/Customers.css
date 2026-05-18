@@ -63,7 +63,10 @@
     color: #aaa;
     margin: 2px 0 0;
   }
-  
+  .customer-phone {
+    font-size: 13px;
+    color: #555;
+  }
   /* Actions Row */
   .customers-actions {
     display: flex;
