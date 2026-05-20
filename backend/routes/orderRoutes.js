@@ -4,12 +4,14 @@ const {
   getOrders,
   getOrderById,
   createOrder,
-  updateOrderStatus
+  updateOrderStatus,
+  deleteOrder
 } = require('../controllers/orderController')
 
 router.get('/', getOrders)
 router.get('/:id', getOrderById)
 router.post('/', createOrder)
 router.put('/:id', updateOrderStatus)
+router.delete('/:id', deleteOrder)
 
 module.exports = router

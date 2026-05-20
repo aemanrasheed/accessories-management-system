@@ -26,7 +26,7 @@
   margin: 4px 0 0;
 }
 
-/* 3 equal cards - Customer | Notes | Summary */
+/* 3 equal cards */
 .orderdetail-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -40,6 +40,7 @@
   padding: 1.5rem;
   box-shadow: 0 4px 24px rgba(174, 107, 107, 0.09);
   transition: box-shadow 0.2s;
+  overflow: hidden;
 }
 
 .orderdetail-card:hover {
@@ -139,10 +140,12 @@
   background: #fdf8f8;
   border-radius: 12px;
   padding: 1rem;
-  min-height: 200px;
-  max-height: 320px;
+  min-height: 180px;
+  max-height: 180px;
   overflow-y: auto;
   border: 1.5px solid #f5eeee;
+  word-break: break-word;
+  white-space: pre-wrap;
 }
 
 .orderdetail-notes-box p {
@@ -156,7 +159,7 @@
   color: #ccc !important;
   font-style: italic;
   text-align: center;
-  padding-top: 70px;
+  padding-top: 50px;
 }
 
 /* Scrollbar */

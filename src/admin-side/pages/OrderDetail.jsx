@@ -135,11 +135,11 @@ const OrderDetail = () => {
               <h2>Notes & Description</h2>
             </div>
             <div className="orderdetail-notes-box">
-              {order.notes ? (
-                <p>{order.notes}</p>
-              ) : (
-                <p className="orderdetail-notes-empty">No notes added for this order.</p>
-              )}
+            {order.notes || order.description ? (
+  <p>{order.notes || order.description}</p>
+) : (
+  <p className="orderdetail-notes-empty">No notes added for this order.</p>
+)}
             </div>
           </div>
 

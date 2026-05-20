@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import Sidebar from "../components/Sidebar";
-import { FiSearch, FiPackage } from "react-icons/fi";
+import { FiSearch, FiPackage, FiTrash2 } from "react-icons/fi";
 import { MdPendingActions, MdCheckCircle, MdLocalShipping } from "react-icons/md";
 import "../styles/Orders.css";
 
@@ -57,6 +57,26 @@ const Orders = () => {
       ));
     } catch (error) {
       alert("Something went wrong!");
+    }
+  };
+
+  const handleDelete = async (id) => {
+    const confirmDelete = window.confirm("Are you sure you want to delete this order? This action cannot be undone.");
+    
+    if (confirmDelete) {
+      try {
+        const response = await fetch(`http://localhost:5000/api/orders/${id}`, {
+          method: "DELETE",
+        });
+        if (response.ok) {
+          setOrders(orders.filter((o) => o._id !== id));
+          alert("Order deleted successfully! ✅");
+        } else {
+          alert("Failed to delete order. Please try again.");
+        }
+      } catch (error) {
+        alert("Something went wrong!");
+      }
     }
   };
 
@@ -134,24 +154,25 @@ const Orders = () => {
           <table className="orders-table">
             <thead>
               <tr>
+                <th>#</th>
                 <th>Order ID</th>
                 <th>Customer</th>
                 <th>Type</th>
-                <th>Total</th>
                 <th style={{ textAlign: "center" }}>Date</th>
                 <th>Status</th>
                 <th>Update Status</th>
+                <th style={{ textAlign: "center" }}>Delete</th>
               </tr>
             </thead>
             <tbody>
               {filtered.length === 0 ? (
                 <tr>
-                  <td colSpan="7">
+                  <td colSpan="8">
                     <div className="empty-state">No orders found.</div>
                   </td>
                 </tr>
               ) : (
-                filtered.map((order) => {
+                filtered.map((order, index) => {
                   const orderType = getOrderTypeBadge(order.orderType);
                   return (
                     <tr
@@ -159,6 +180,7 @@ const Orders = () => {
                       onClick={() => navigate(`/admin/orders/${order._id}`)}
                       style={{ cursor: "pointer" }}
                     >
+                      <td style={{ color: "#aaa" }}>{index + 1}</td>
                       <td className="order-id">#{order._id.slice(-5)}</td>
                       <td>
                         <div className="order-customer">{order.customerName}</div>
@@ -175,7 +197,6 @@ const Orders = () => {
                           {orderType.label}
                         </span>
                       </td>
-                      <td>Rs. {order.total}</td>
                       <td style={{ textAlign: "center", color: "#aaa", fontSize: "12px" }}>
                         {order.createdAt
                           ? new Date(order.createdAt).toLocaleDateString("en-US", {
@@ -200,6 +221,18 @@ const Orders = () => {
                           <option value="Confirmed">Confirmed</option>
                           <option value="Delivered">Delivered</option>
                         </select>
+                      </td>
+                      <td
+                        style={{ textAlign: "center" }}
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <button
+                          className="btn-delete"
+                          onClick={() => handleDelete(order._id)}
+                          style={{ margin: "0 auto" }}
+                        >
+                          <FiTrash2 />
+                        </button>
                       </td>
                     </tr>
                   );
