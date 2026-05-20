@@ -12,7 +12,6 @@ const Reviews = () => {
   const [search, setSearch] = useState("");
   const [activeFilter, setActiveFilter] = useState("All");
 
-  // Fetch all reviews from backend
   useEffect(() => {
     fetch("http://localhost:5000/api/reviews")
       .then((res) => res.json())
@@ -56,27 +55,19 @@ const Reviews = () => {
 
   const getInitials = (name) => {
     if (!name) return "?";
-    return name
-      .split(" ")
-      .map((n) => n[0])
-      .join("")
-      .toUpperCase();
+    return name.split(" ").map((n) => n[0]).join("").toUpperCase();
   };
 
   const renderStars = (rating) => {
     return Array.from({ length: 5 }, (_, i) => (
-      <span key={i} style={{ color: i < rating ? "#f0a500" : "#ddd" }}>
-        ★
-      </span>
+      <span key={i} style={{ color: i < rating ? "#f0a500" : "#ddd" }}>★</span>
     ));
   };
 
   const formatDate = (dateStr) => {
     if (!dateStr) return "";
     return new Date(dateStr).toLocaleDateString("en-US", {
-      month: "short",
-      day: "numeric",
-      year: "numeric",
+      month: "short", day: "numeric", year: "numeric",
     });
   };
 
@@ -89,12 +80,10 @@ const Reviews = () => {
           <h1>Reviews</h1>
         </div>
 
+        {/* Stat Cards */}
         <div className="reviews-stat-row">
           <div className="reviews-stat-card">
-            <div
-              className="reviews-stat-icon"
-              style={{ background: "#fdeef0" }}
-            >
+            <div className="reviews-stat-icon" style={{ background: "#fdeef0" }}>
               <MdRateReview style={{ color: "#ae6b6b" }} />
             </div>
             <div>
@@ -104,10 +93,7 @@ const Reviews = () => {
           </div>
 
           <div className="reviews-stat-card">
-            <div
-              className="reviews-stat-icon"
-              style={{ background: "#fff4e0" }}
-            >
+            <div className="reviews-stat-icon" style={{ background: "#fff4e0" }}>
               <MdStar style={{ color: "#f0a500" }} />
             </div>
             <div>
@@ -117,10 +103,7 @@ const Reviews = () => {
           </div>
 
           <div className="reviews-stat-card">
-            <div
-              className="reviews-stat-icon"
-              style={{ background: "#eafaf1" }}
-            >
+            <div className="reviews-stat-icon" style={{ background: "#eafaf1" }}>
               <FiThumbsUp style={{ color: "#27ae60" }} />
             </div>
             <div>
@@ -130,6 +113,7 @@ const Reviews = () => {
           </div>
         </div>
 
+        {/* Actions */}
         <div className="reviews-actions">
           <div className="reviews-filters">
             {filters.map((f) => (
@@ -153,12 +137,15 @@ const Reviews = () => {
           </div>
         </div>
 
+        {/* Reviews Grid */}
         <div className="reviews-grid">
           {filtered.length === 0 ? (
             <div className="reviews-empty">No reviews found.</div>
           ) : (
             filtered.map((review) => (
               <div className="review-card" key={review._id}>
+
+                {/* Header - name, date, stars, delete bin */}
                 <div className="review-card-header">
                   <div className="review-customer-info">
                     <div className="review-avatar">
@@ -166,69 +153,76 @@ const Reviews = () => {
                     </div>
                     <div>
                       <div className="review-customer-name">{review.name}</div>
-                      <div className="review-date">
-                        {formatDate(review.createdAt)}
-                      </div>
+                      <div className="review-date">{formatDate(review.createdAt)}</div>
                     </div>
                   </div>
-                  <div className="review-stars">
-                    {renderStars(review.stars)}
+
+                  {/* Stars + Delete bin side by side */}
+                  <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+                    <div className="review-stars">
+                      {renderStars(review.stars)}
+                    </div>
+                    <button
+                      onClick={() => handleDelete(review._id)}
+                      style={{
+                        background: "none",
+                        border: "none",
+                        cursor: "pointer",
+                        color: "#e74c3c",
+                        fontSize: "16px",
+                        display: "flex",
+                        alignItems: "center",
+                        padding: "4px",
+                        borderRadius: "6px",
+                        transition: "background 0.2s",
+                      }}
+                      onMouseEnter={(e) => e.currentTarget.style.background = "#fdeef0"}
+                      onMouseLeave={(e) => e.currentTarget.style.background = "none"}
+                      title="Delete review"
+                    >
+                      <FiTrash2 />
+                    </button>
                   </div>
                 </div>
 
+                {/* Product info + comment */}
                 <div style={{ margin: "4px 0 8px 0" }}>
-                  <div
-                    style={{
-                      display: "flex",
-                      justifyContent: "space-between",
-                      alignItems: "center",
-                      marginBottom: "8px",
-                    }}
-                  >
-                    <span
-                      style={{
-                        background: "#f5f0ff",
-                        color: "#7c5cbf",
-                        fontSize: "11px",
-                        fontWeight: "600",
-                        padding: "4px 12px",
-                        borderRadius: "20px",
-                      }}
-                    >
+                  <div style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    marginBottom: "8px",
+                  }}>
+                    <span style={{
+                      background: "#f5f0ff",
+                      color: "#7c5cbf",
+                      fontSize: "11px",
+                      fontWeight: "600",
+                      padding: "4px 12px",
+                      borderRadius: "20px",
+                    }}>
                       {review.productCategory}
                     </span>
-                    <p
-                      style={{
-                        fontSize: "15px",
-                        fontWeight: "700",
-                        color: "#333",
-                        margin: 0,
-                      }}
-                    >
+                    <p style={{
+                      fontSize: "15px",
+                      fontWeight: "700",
+                      color: "#333",
+                      margin: 0,
+                    }}>
                       {review.productName}
                     </p>
                   </div>
-                  <p
-                    style={{
-                      fontSize: "13px",
-                      color: "#666",
-                      lineHeight: "1.6",
-                      fontStyle: "italic",
-                      margin: 0,
-                    }}
-                  >
+                  <p style={{
+                    fontSize: "13px",
+                    color: "#666",
+                    lineHeight: "1.6",
+                    fontStyle: "italic",
+                    margin: 0,
+                  }}>
                     "{review.comment}"
                   </p>
                 </div>
 
-                <div className="review-card-footer">
-                  <button
-                    className="btn-delete"
-                    onClick={() => handleDelete(review._id)}
-                  >
-                    <FiTrash2 /> Delete
-                  </button>
-                </div>
               </div>
             ))
           )}

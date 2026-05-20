@@ -248,6 +248,10 @@
   .clickable-customer:hover {
     color: #9a5a5a;
   }
+  .orders-table th:last-child,
+.orders-table td:last-child {
+  padding-right: 30px;
+}
   
   /* Responsive */
   @media (max-width: 1024px) {

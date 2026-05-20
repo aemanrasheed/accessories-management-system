@@ -17,6 +17,10 @@ const orderSchema = new mongoose.Schema({
     type: String,
     required: true
   },
+  notes: {
+    type: String,
+    default: ''
+  },
   items: [
     {
       productId: String,
@@ -32,7 +36,7 @@ const orderSchema = new mongoose.Schema({
   },
   status: {
     type: String,
-    default: 'Pending' // default status is Pending
+    default: 'Pending'
   }
 }, {
   timestamps: true

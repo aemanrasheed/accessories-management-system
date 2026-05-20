@@ -10,6 +10,19 @@ const getOrders = async (req, res) => {
   }
 }
 
+// Get single order by ID
+const getOrderById = async (req, res) => {
+  try {
+    const order = await Order.findById(req.params.id)
+    if (!order) {
+      return res.status(404).json({ message: 'Order not found' })
+    }
+    res.json(order)
+  } catch (error) {
+    res.status(500).json({ message: error.message })
+  }
+}
+
 // Place new order (from customer)
 const createOrder = async (req, res) => {
   try {
@@ -37,6 +50,7 @@ const updateOrderStatus = async (req, res) => {
 
 module.exports = {
   getOrders,
+  getOrderById,
   createOrder,
   updateOrderStatus
 }

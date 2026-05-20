@@ -59,11 +59,10 @@ const Products = () => {
     }
   };
 
-  // Toggle stock - optimistic update
+  // Toggle stock
   const handleToggle = async (product) => {
     const newStock = Number(product.stock) === 0 ? 10 : 0;
 
-    // Update UI instantly
     setProducts(products.map((p) =>
       p._id === product._id ? { ...p, stock: newStock } : p
     ));
@@ -78,7 +77,6 @@ const Products = () => {
         }
       );
 
-      // Revert if failed
       if (!response.ok) {
         setProducts(products.map((p) =>
           p._id === product._id ? { ...p, stock: product.stock } : p
@@ -98,6 +96,7 @@ const Products = () => {
       <Sidebar />
 
       <main className="products-main page-animate">
+
         {/* Top Bar */}
         <div className="products-topbar">
           <div>
@@ -138,9 +137,8 @@ const Products = () => {
           </div>
         </div>
 
-        {/* Actions Row */}
+        {/* Category Filters */}
         <div className="products-actions">
-          {/* Category Filter */}
           <div className="category-filters">
             {categories.map((cat) => (
               <button
@@ -152,26 +150,32 @@ const Products = () => {
               </button>
             ))}
           </div>
+        </div>
 
-          {/* Right side: Search + Add */}
-          <div className="products-actions-right">
-            <div className="products-search">
-              <FiSearch style={{ color: "#aaa" }} />
-              <input
-                type="text"
-                placeholder="Search products..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-              />
-            </div>
-            <button
-              className="btn-add"
-              onClick={() => navigate("/admin/products/add")}
-            >
-              <FiPlus />
-              Add Product
-            </button>
+        {/* Search + Add Row */}
+        <div style={{
+          display: "flex",
+          justifyContent: "flex-end",
+          alignItems: "center",
+          gap: "0.75rem",
+          marginBottom: "1.5rem"
+        }}>
+          <div className="products-search">
+            <FiSearch style={{ color: "#aaa" }} />
+            <input
+              type="text"
+              placeholder="Search products..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
           </div>
+          <button
+            className="btn-add"
+            onClick={() => navigate("/admin/products/add")}
+          >
+            <FiPlus />
+            Add Product
+          </button>
         </div>
 
         {/* Table */}
@@ -208,7 +212,6 @@ const Products = () => {
                       </td>
                       <td>Rs. {product.price}</td>
                       <td>
-                        {/* Toggle Switch - centered */}
                         <div style={{
                           display: "flex",
                           alignItems: "center",
@@ -255,9 +258,7 @@ const Products = () => {
                         <div className="action-btns" style={{ justifyContent: "center" }}>
                           <button
                             className="btn-edit"
-                            onClick={() =>
-                              navigate(`/admin/products/edit/${product._id}`)
-                            }
+                            onClick={() => navigate(`/admin/products/edit/${product._id}`)}
                           >
                             <FiEdit2 /> Edit
                           </button>
@@ -276,6 +277,7 @@ const Products = () => {
             </tbody>
           </table>
         </div>
+
       </main>
     </div>
   );

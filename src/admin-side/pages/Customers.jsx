@@ -1,29 +1,44 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Sidebar from "../components/Sidebar";
 import { FiSearch, FiUsers } from "react-icons/fi";
 import "../styles/Customers.css";
 
-const initialCustomers = [
-  { id: 1, name: "Sara K.", phone: "0300-1234567", orders: 5 },
-  { id: 2, name: "Hina M.", phone: "0301-2345678", orders: 3 },
-  { id: 3, name: "Fatima R.", phone: "0302-3456789", orders: 7 },
-  { id: 4, name: "Ayesha T.", phone: "0303-4567890", orders: 2 },
-  { id: 5, name: "Zara N.", phone: "0304-5678901", orders: 4 },
-  { id: 6, name: "Maryam A.", phone: "0305-6789012", orders: 1 },
-  { id: 7, name: "Noor F.", phone: "0306-7890123", orders: 6 },
-];
-
 const Customers = () => {
-  const [customers, setCustomers] = useState(initialCustomers);
+  const [customers, setCustomers] = useState([]);
   const [search, setSearch] = useState("");
+
+  useEffect(() => {
+    fetch("http://localhost:5000/api/orders")
+      .then((res) => res.json())
+      .then((data) => {
+        // Group orders by whatsapp number to get unique customers
+        const customerMap = {};
+        data.forEach((order) => {
+          const phone = order.whatsapp || order.phone || "—";
+          if (!customerMap[phone]) {
+            customerMap[phone] = {
+              name: order.customerName,
+              phone: phone,
+              orders: 1,
+            };
+          } else {
+            customerMap[phone].orders += 1;
+          }
+        });
+        setCustomers(Object.values(customerMap));
+      })
+      .catch((err) => console.log(err));
+  }, []);
 
   const filtered = customers.filter((c) =>
     c.name.toLowerCase().includes(search.toLowerCase()) ||
     c.phone.includes(search)
   );
 
-  const getInitials = (name) => {
-    return name.split(" ").map((n) => n[0]).join("").toUpperCase();
+  // Only first initial
+  const getInitial = (name) => {
+    if (!name) return "?";
+    return name[0].toUpperCase();
   };
 
   return (
@@ -37,7 +52,7 @@ const Customers = () => {
           <h1>Customers</h1>
         </div>
 
-        {/* Single Stat Card */}
+        {/* Stat Card */}
         <div className="customers-stat-row">
           <div className="customers-stat-card">
             <div className="customers-stat-icon" style={{ background: "#fdeef0" }}>
@@ -83,18 +98,18 @@ const Customers = () => {
                 </tr>
               ) : (
                 filtered.map((customer, index) => (
-                  <tr key={customer.id}>
+                  <tr key={customer.phone}>
                     <td>{index + 1}</td>
                     <td>
                       <div className="customer-info">
                         <div className="customer-avatar">
-                          {getInitials(customer.name)}
+                          {getInitial(customer.name)}
                         </div>
                         <div className="customer-name">{customer.name}</div>
                       </div>
                     </td>
                     <td className="customer-phone">{customer.phone}</td>
-                    <td>{customer.orders} Orders</td>
+                    <td>{customer.orders} {customer.orders === 1 ? "Order" : "Orders"}</td>
                   </tr>
                 ))
               )}
