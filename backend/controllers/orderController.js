@@ -63,7 +63,7 @@ const updateOrderStatus = async (req, res) => {
     const order = await Order.findByIdAndUpdate(
       req.params.id,
       { status: req.body.status },
-      { new: true },
+      { new: true }
     );
     res.json(order);
   } catch (error) {

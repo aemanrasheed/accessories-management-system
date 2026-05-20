@@ -51,15 +51,30 @@ const createProduct = async (req, res) => {
 
 const updateProduct = async (req, res) => {
   try {
-    const product = await Product.findByIdAndUpdate(req.params.id, req.body, {
+    // ADDED: build update object from form fields
+    const updatedData = {
+      name: req.body.name,
+      price: req.body.price,
+      category: req.body.category,
+      description: req.body.description,
+      stock: req.body.stock,
+      material: req.body.material,
+    };
+
+    // ADDED: only update image if a new one was uploaded
+    if (req.file) {
+      updatedData.image = `http://localhost:5000/uploads/${req.file.filename}`;
+    }
+
+    const product = await Product.findByIdAndUpdate(req.params.id, updatedData, {
       new: true,
     });
+
     res.json(product);
   } catch (error) {
     res.status(400).json({ message: error.message });
   }
 };
-
 const deleteProduct = async (req, res) => {
   try {
     await Product.findByIdAndDelete(req.params.id);

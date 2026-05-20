@@ -15,13 +15,13 @@ const productSchema = new mongoose.Schema(
       required: true,
     },
     description: {
-      type: String,
-      required: true,
-    },
-    image: {
-      type: String,
-      required: true,
-    },
+  type: String,
+  required: false,  // CHANGED
+},
+image: {
+  type: String,
+  required: false,  // CHANGED
+},
     stock: {
       type: Number,
       required: true,

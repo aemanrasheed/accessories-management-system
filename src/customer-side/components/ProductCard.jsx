@@ -1,4 +1,5 @@
 import { useNavigate } from "react-router-dom";
+import "../styles/ProductSection.css";  // ADDED
 
 function ProductCard({ id, name, price, image, category, stock, liked, toggleLike }) {
   const navigate = useNavigate();

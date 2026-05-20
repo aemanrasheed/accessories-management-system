@@ -4,27 +4,36 @@ import Sidebar from "../components/Sidebar";
 import { FiArrowLeft, FiUpload } from "react-icons/fi";
 import "../styles/ProductForm.css";
 
-const dummyProducts = [
-  { id: 1, name: "Pearl Bow", category: "Bows", price: 350, stock: 2, material: "Satin", description: "", handmade: true },
-  { id: 2, name: "Beaded Bracelet", category: "Bracelets", price: 500, stock: 15, material: "Beads", description: "", handmade: true },
-  { id: 3, name: "Heart Locket", category: "Lockets", price: 800, stock: 1, material: "Metal", description: "", handmade: true },
-  { id: 4, name: "Star Phone Charm", category: "Phone Charms", price: 300, stock: 3, material: "Clay", description: "", handmade: true },
-  { id: 5, name: "Velvet Bow", category: "Bows", price: 400, stock: 10, material: "Velvet", description: "", handmade: true },
-  { id: 6, name: "Gold Bracelet", category: "Bracelets", price: 700, stock: 8, material: "Gold Wire", description: "", handmade: true },
-];
-
 const EditProduct = () => {
   const navigate = useNavigate();
   const { id } = useParams();
-  const product = dummyProducts.find(p => p.id === parseInt(id));
 
   const [categories, setCategories] = useState([]);
-  const [imagePreview, setImagePreview] = useState(null);
-  const [formData, setFormData] = useState(
-    product || { name: "", category: "", price: "", stock: "", material: "", description: "", image: null }
-  );
+  const [imagePreview, setImagePreview] = useState(null);  
+  const [formData, setFormData] = useState({
+    name: "", category: "", price: "", stock: "", material: "", description: "", image: null
+  });
 
-  // Fetch live categories from backend
+  // ADDED: fetch real product data from backend and pre-fill form
+  useEffect(() => {
+    fetch(`http://localhost:5000/api/products/${id}`)
+      .then((res) => res.json())
+      .then((data) => {
+        setFormData({
+          name: data.name || "",
+          category: data.category || "",
+          price: data.price || "",
+          stock: data.stock || "",
+          material: data.material || "",
+          description: data.description || "",
+          image: null,  // new image only if admin uploads one
+        });
+        setImagePreview(data.image || null);  // ADDED: show existing image
+      })
+      .catch((err) => console.log(err));
+  }, [id]);
+
+  // fetch categories
   useEffect(() => {
     fetch("http://localhost:5000/api/categories")
       .then((res) => res.json())
@@ -45,11 +54,35 @@ const EditProduct = () => {
     }
   };
 
-  const handleSubmit = (e) => {
+  // CHANGED: actually sends updated data to backend
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    // Will connect to backend later
-    alert("Product updated successfully!");
-    navigate("/admin/products");
+    try {
+      const data = new FormData();
+      data.append("name", formData.name);
+      data.append("category", formData.category);
+      data.append("price", formData.price);
+      data.append("stock", formData.stock);
+      data.append("material", formData.material);
+      data.append("description", formData.description);
+      if (formData.image) {
+        data.append("image", formData.image);  // only append if new image selected
+      }
+
+      const response = await fetch(`http://localhost:5000/api/products/${id}`, {
+        method: "PUT",
+        body: data,
+      });
+
+      if (response.ok) {
+        alert("Product updated successfully!");
+        navigate("/admin/products");
+      } else {
+        alert("Something went wrong!");
+      }
+    } catch (error) {
+      alert("Something went wrong!");
+    }
   };
 
   return (
@@ -58,7 +91,6 @@ const EditProduct = () => {
 
       <main className="productform-main">
 
-        {/* Top Bar */}
         <div className="productform-topbar">
           <button className="btn-back" onClick={() => navigate("/admin/products")}>
             <FiArrowLeft /> Back
@@ -69,12 +101,10 @@ const EditProduct = () => {
           </div>
         </div>
 
-        {/* Form Card */}
         <div className="productform-card">
           <form onSubmit={handleSubmit}>
             <div className="form-grid">
 
-              {/* Product Name - no autocomplete */}
               <div className="form-group">
                 <label>Product Name *</label>
                 <input
@@ -88,15 +118,9 @@ const EditProduct = () => {
                 />
               </div>
 
-              {/* Category - fetched from backend */}
               <div className="form-group">
                 <label>Category *</label>
-                <select
-                  name="category"
-                  value={formData.category}
-                  onChange={handleChange}
-                  required
-                >
+                <select name="category" value={formData.category} onChange={handleChange} required>
                   <option value="">Select Category</option>
                   {categories.map((cat) => (
                     <option key={cat._id} value={cat.name}>
@@ -106,7 +130,6 @@ const EditProduct = () => {
                 </select>
               </div>
 
-              {/* Price */}
               <div className="form-group">
                 <label>Price (Rs.) *</label>
                 <input
@@ -120,7 +143,6 @@ const EditProduct = () => {
                 />
               </div>
 
-              {/* Stock */}
               <div className="form-group">
                 <label>Stock Quantity *</label>
                 <input
@@ -134,7 +156,6 @@ const EditProduct = () => {
                 />
               </div>
 
-              {/* Material - no autocomplete */}
               <div className="form-group">
                 <label>Material</label>
                 <input
@@ -147,7 +168,6 @@ const EditProduct = () => {
                 />
               </div>
 
-              {/* Product Image Upload Container */}
               <div className="form-group">
                 <label>Product Image</label>
                 <label className="file-upload-box">
@@ -159,11 +179,7 @@ const EditProduct = () => {
                     style={{ display: "none" }}
                   />
                   {imagePreview ? (
-                    <img
-                      src={imagePreview}
-                      alt="Preview"
-                      className="file-upload-preview"
-                    />
+                    <img src={imagePreview} alt="Preview" className="file-upload-preview" />
                   ) : (
                     <div className="file-upload-placeholder">
                       <FiUpload size={22} color="#ae6b6b" />
@@ -174,7 +190,6 @@ const EditProduct = () => {
                 </label>
               </div>
 
-              {/* Description - full width */}
               <div className="form-group full-width">
                 <label>Description</label>
                 <textarea
@@ -189,11 +204,7 @@ const EditProduct = () => {
             </div>
 
             <div className="form-actions">
-              <button
-                type="button"
-                className="btn-cancel"
-                onClick={() => navigate("/admin/products")}
-              >
+              <button type="button" className="btn-cancel" onClick={() => navigate("/admin/products")}>
                 Cancel
               </button>
               <button type="submit" className="btn-save">

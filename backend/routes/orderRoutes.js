@@ -12,9 +12,9 @@ const {
 } = require('../controllers/orderController')
 
 router.get('/', getOrders)
-router.get('/:id', getOrderById)
 router.post('/', createOrder)
-router.post('/custom', upload.array('photos', 5), createCustomOrder)
+router.post('/custom', upload.array('photos', 5), createCustomOrder)  // MOVED: above /:id
+router.get('/:id', getOrderById)  // MOVED: after /custom
 router.put('/:id', updateOrderStatus)
 router.delete('/:id', deleteOrder)
 
