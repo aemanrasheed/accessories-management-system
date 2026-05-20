@@ -1,7 +1,7 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import Sidebar from "../components/Sidebar";
-import { FiArrowLeft } from "react-icons/fi";
+import { FiArrowLeft, FiUpload } from "react-icons/fi";
 import "../styles/ProductForm.css";
 
 const dummyProducts = [
@@ -18,16 +18,31 @@ const EditProduct = () => {
   const { id } = useParams();
   const product = dummyProducts.find(p => p.id === parseInt(id));
 
+  const [categories, setCategories] = useState([]);
+  const [imagePreview, setImagePreview] = useState(null);
   const [formData, setFormData] = useState(
-    product || { name: "", category: "", price: "", stock: "", material: "", description: "", handmade: true }
+    product || { name: "", category: "", price: "", stock: "", material: "", description: "", image: null }
   );
 
+  // Fetch live categories from backend
+  useEffect(() => {
+    fetch("http://localhost:5000/api/categories")
+      .then((res) => res.json())
+      .then((data) => setCategories(data))
+      .catch((err) => console.log(err));
+  }, []);
+
   const handleChange = (e) => {
-    const { name, value, type, checked } = e.target;
-    setFormData({
-      ...formData,
-      [name]: type === "checkbox" ? checked : value,
-    });
+    const { name, value } = e.target;
+    setFormData({ ...formData, [name]: value });
+  };
+
+  const handleImageChange = (e) => {
+    const file = e.target.files[0];
+    if (file) {
+      setFormData({ ...formData, image: file });
+      setImagePreview(URL.createObjectURL(file));
+    }
   };
 
   const handleSubmit = (e) => {
@@ -59,6 +74,7 @@ const EditProduct = () => {
           <form onSubmit={handleSubmit}>
             <div className="form-grid">
 
+              {/* Product Name - no autocomplete */}
               <div className="form-group">
                 <label>Product Name *</label>
                 <input
@@ -67,10 +83,12 @@ const EditProduct = () => {
                   value={formData.name}
                   onChange={handleChange}
                   placeholder="e.g. Pearl Bow"
+                  autoComplete="off"
                   required
                 />
               </div>
 
+              {/* Category - fetched from backend */}
               <div className="form-group">
                 <label>Category *</label>
                 <select
@@ -80,13 +98,15 @@ const EditProduct = () => {
                   required
                 >
                   <option value="">Select Category</option>
-                  <option value="Bows">Bows</option>
-                  <option value="Bracelets">Bracelets</option>
-                  <option value="Lockets">Lockets</option>
-                  <option value="Phone Charms">Phone Charms</option>
+                  {categories.map((cat) => (
+                    <option key={cat._id} value={cat.name}>
+                      {cat.icon} {cat.name}
+                    </option>
+                  ))}
                 </select>
               </div>
 
+              {/* Price */}
               <div className="form-group">
                 <label>Price (Rs.) *</label>
                 <input
@@ -95,10 +115,12 @@ const EditProduct = () => {
                   value={formData.price}
                   onChange={handleChange}
                   placeholder="e.g. 350"
+                  autoComplete="off"
                   required
                 />
               </div>
 
+              {/* Stock */}
               <div className="form-group">
                 <label>Stock Quantity *</label>
                 <input
@@ -107,10 +129,12 @@ const EditProduct = () => {
                   value={formData.stock}
                   onChange={handleChange}
                   placeholder="e.g. 10"
+                  autoComplete="off"
                   required
                 />
               </div>
 
+              {/* Material - no autocomplete */}
               <div className="form-group">
                 <label>Material</label>
                 <input
@@ -119,23 +143,38 @@ const EditProduct = () => {
                   value={formData.material}
                   onChange={handleChange}
                   placeholder="e.g. Satin, Velvet, Beads"
+                  autoComplete="off"
                 />
               </div>
 
+              {/* Product Image Upload Container */}
               <div className="form-group">
-                <label>Handmade</label>
-                <div className="checkbox-group">
+                <label>Product Image</label>
+                <label className="file-upload-box">
                   <input
-                    type="checkbox"
-                    name="handmade"
-                    id="handmade"
-                    checked={formData.handmade}
-                    onChange={handleChange}
+                    type="file"
+                    name="image"
+                    accept="image/*"
+                    onChange={handleImageChange}
+                    style={{ display: "none" }}
                   />
-                  <label htmlFor="handmade">This is a handmade product</label>
-                </div>
+                  {imagePreview ? (
+                    <img
+                      src={imagePreview}
+                      alt="Preview"
+                      className="file-upload-preview"
+                    />
+                  ) : (
+                    <div className="file-upload-placeholder">
+                      <FiUpload size={22} color="#ae6b6b" />
+                      <span>Click to upload image</span>
+                      <small>PNG, JPG, WEBP supported</small>
+                    </div>
+                  )}
+                </label>
               </div>
 
+              {/* Description - full width */}
               <div className="form-group full-width">
                 <label>Description</label>
                 <textarea
@@ -143,6 +182,7 @@ const EditProduct = () => {
                   value={formData.description}
                   onChange={handleChange}
                   placeholder="Write a short description of the product..."
+                  autoComplete="off"
                 />
               </div>
 

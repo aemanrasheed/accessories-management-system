@@ -74,14 +74,11 @@ const Dashboard = () => {
             <h1>Dashboard</h1>
             <p>{today}</p>
           </div>
-          <div className="topbar-search">
-            <FiSearch style={{ color: "#aaa", fontSize: "16px" }} />
-            <input type="text" placeholder="Search..." />
-          </div>
+          
           <div className="topbar-right">
             <div className="topbar-welcome">
               <span>Welcome back,</span>
-              <strong> Humaira</strong>
+              <strong> Umaira</strong>
             </div>
           </div>
         </div>

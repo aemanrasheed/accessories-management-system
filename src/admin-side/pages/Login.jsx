@@ -20,7 +20,7 @@ const Login = () => {
     setTimeout(() => {
       if (formData.email === "admin@gmail.com" && formData.password === "admin123") {
         navigate("/admin/dashboard");
-      } else {
+      }else {
         setError("Invalid email or password.");
         setLoading(false);
       }
