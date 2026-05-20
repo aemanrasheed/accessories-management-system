@@ -15,7 +15,7 @@ function Footer() {
 
       <div className="footer-contact">
         <h3>📞 Contact Us</h3>
-        <p>WhatsApp: +92 XXX XXXXXXX</p>
+        <p>WhatsApp: +92 3324992055</p>
         <p>
           Instagram: {" "}
           <a

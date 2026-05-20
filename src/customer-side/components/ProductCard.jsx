@@ -1,32 +1,41 @@
 import { useNavigate } from "react-router-dom";
 
-function ProductCard({ id, name, price, image, category, liked, toggleLike }) {
-  // NEW - added liked and toggleLike
+function ProductCard({ id, name, price, image, category, stock, liked, toggleLike }) {
   const navigate = useNavigate();
-  const isLiked = liked && liked.find((p) => p.id === id); // NEW
+  const isLiked = liked && liked.find((p) => p.id === id);
+  const isOutOfStock = Number(stock) === 0;
 
   return (
     <div className="product-card" onClick={() => navigate(`/product/${id}`)}>
       <div className="product-card-image-wrapper">
-        {" "}
-        {/* NEW - wrapper div */}
         <img src={image} alt={name} />
-        <span // NEW - heart icon
+        {isOutOfStock && (
+          <span className="out-of-stock-badge">Out of Stock</span>
+        )}
+        <span
           className="heart-icon"
           onClick={(e) => {
             e.stopPropagation();
             toggleLike({ id, name, price, image, category });
           }}
         >
-          {isLiked ? "❤️" : "🤍"} {/* NEW - filled or hollow heart */}
+          {isLiked ? "❤️" : "🤍"}
         </span>
-      </div>{" "}
-      {/* NEW - end wrapper */}
+      </div>
       <div className="product-info">
         <p className="product-category">{category}</p>
         <h3>{name}</h3>
         <p>Rs. {price}</p>
-        <button onClick={(e) => e.stopPropagation()}>View Details</button>
+        <button
+          disabled={isOutOfStock}
+          className={isOutOfStock ? "btn-out-of-stock" : ""}
+          onClick={(e) => {
+            e.stopPropagation();
+            if (!isOutOfStock) navigate(`/product/${id}`);
+          }}
+        >
+          {isOutOfStock ? "Out of Stock" : "View Details"}
+        </button>
       </div>
     </div>
   );

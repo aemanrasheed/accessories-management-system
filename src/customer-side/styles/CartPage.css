@@ -171,6 +171,16 @@
   color: var(--text-muted);
   margin-bottom: 10px;
 }
+.cart-form textarea {
+  padding: 12px;
+  border: 1px solid var(--card-border);
+  border-radius: 8px;
+  font-size: 15px;
+  font-family: "Segoe UI", sans-serif;
+  outline: none;
+  resize: none;
+  height: 80px;
+}
 
 @media (max-width: 768px) {
   .cart-page {

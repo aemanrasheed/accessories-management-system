@@ -1,6 +1,8 @@
 const Category = require('../models/Category')
 const Product = require('../models/Product')
 
+const Review = require('../models/Review') // ADD THIS
+
 // Get all categories
 const getCategories = async (req, res) => {
   try {
@@ -36,11 +38,23 @@ const updateCategory = async (req, res) => {
   }
 }
 
-// Delete category
 const deleteCategory = async (req, res) => {
   try {
+    // GET category name first before deleting
+    const category = await Category.findById(req.params.id)
+    
+    // DELETE all reviews of products in this category
+    const products = await Product.find({ category: category.name })
+    const productIds = products.map(p => p._id)
+    await Review.deleteMany({ productId: { $in: productIds } })
+    
+    // DELETE all products in this category
+    await Product.deleteMany({ category: category.name })
+    
+    // DELETE the category itself
     await Category.findByIdAndDelete(req.params.id)
-    res.json({ message: 'Category deleted successfully' })
+    
+    res.json({ message: 'Category, its products and reviews deleted successfully' })
   } catch (error) {
     res.status(500).json({ message: error.message })
   }

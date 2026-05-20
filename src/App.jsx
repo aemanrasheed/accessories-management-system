@@ -14,6 +14,8 @@ import AllProductsPage from "./customer-side/pages/AllProductsPage";
 import ProductDetailPage from "./customer-side/pages/ProductDetailPage";
 import WishlistPage from "./customer-side/pages/WishlishPage";
 import CartPage from "./customer-side/pages/CartPage";
+import CustomizePage from "./customer-side/pages/CustomizePage";
+import WhatsAppFloat from "./customer-side/components/WhatsAppFloat";
 
 import "./customer-side/styles/Navbar.css";
 import "./customer-side/styles/HeroSection.css";
@@ -24,11 +26,11 @@ import "./customer-side/styles/Footer.css";
 
 // OUTSIDE App function
 function ScrollToTop() {
-  const { pathname } = useLocation()
+  const { pathname } = useLocation();
   useEffect(() => {
-    window.scrollTo(0, 0)
-  }, [pathname])
-  return null
+    window.scrollTo(0, 0);
+  }, [pathname]);
+  return null;
 }
 
 // OUTSIDE App function
@@ -61,9 +63,11 @@ function App() {
   function addToCart(product) {
     const exists = cart.find((p) => p.id === product.id);
     if (exists) {
-      setCart(cart.map((p) =>
-        p.id === product.id ? { ...p, quantity: p.quantity + 1 } : p
-      ));
+      setCart(
+        cart.map((p) =>
+          p.id === product.id ? { ...p, quantity: p.quantity + 1 } : p,
+        ),
+      );
     } else {
       setCart([...cart, { ...product, quantity: 1 }]);
     }
@@ -73,18 +77,96 @@ function App() {
     setCart(cart.filter((p) => p.id !== id));
   }
 
+  function clearCart() {
+    setCart([]);
+  }
+
   return (
     <>
       <ScrollToTop />
       <Routes>
-        <Route path="/" element={<><Navbar liked={liked} cart={cart} /><HomePage liked={liked} toggleLike={toggleLike} /><Footer /></>} />
-        <Route path="/category/:categoryName" element={<><Navbar liked={liked} cart={cart} /><CategoryPage liked={liked} toggleLike={toggleLike} /><Footer /></>} />
-        <Route path="/all-products" element={<><Navbar liked={liked} cart={cart} /><AllProductsPage liked={liked} toggleLike={toggleLike} /><Footer /></>} />
-        <Route path="/product/:productId" element={<><Navbar liked={liked} cart={cart} /><ProductDetailPage liked={liked} toggleLike={toggleLike} addToCart={addToCart} /><Footer /></>} />
-        <Route path="/wishlist" element={<><Navbar liked={liked} cart={cart} /><WishlistPage liked={liked} toggleLike={toggleLike} /><Footer /></>} />
-        <Route path="/cart" element={<><Navbar liked={liked} cart={cart} /><CartPage cart={cart} removeFromCart={removeFromCart} /><Footer /></>} />
+        <Route
+          path="/"
+          element={
+            <>
+              <Navbar liked={liked} cart={cart} />
+              <HomePage liked={liked} toggleLike={toggleLike} />
+              <Footer />
+            </>
+          }
+        />
+        <Route
+          path="/category/:categoryName"
+          element={
+            <>
+              <Navbar liked={liked} cart={cart} />
+              <CategoryPage liked={liked} toggleLike={toggleLike} />
+              <Footer />
+            </>
+          }
+        />
+        <Route
+          path="/all-products"
+          element={
+            <>
+              <Navbar liked={liked} cart={cart} />
+              <AllProductsPage liked={liked} toggleLike={toggleLike} />
+              <Footer />
+            </>
+          }
+        />
+        <Route
+          path="/product/:productId"
+          element={
+            <>
+              <Navbar liked={liked} cart={cart} />
+              <ProductDetailPage
+                liked={liked}
+                toggleLike={toggleLike}
+                addToCart={addToCart}
+              />
+              <Footer />
+            </>
+          }
+        />
+        <Route
+          path="/wishlist"
+          element={
+            <>
+              <Navbar liked={liked} cart={cart} />
+              <WishlistPage liked={liked} toggleLike={toggleLike} />
+              <Footer />
+            </>
+          }
+        />
+        <Route
+          path="/cart"
+          element={
+            <>
+              <Navbar liked={liked} cart={cart} />
+              <CartPage
+                cart={cart}
+                removeFromCart={removeFromCart}
+                clearCart={clearCart}
+              />
+              <Footer />
+            </>
+          }
+        />
         <Route path="/admin/*" element={<AdminRoutes />} />
+
+        <Route
+          path="/customize"
+          element={
+            <>
+              <Navbar liked={liked} cart={cart} />
+              <CustomizePage />
+              <Footer />
+            </>
+          }
+        />
       </Routes>
+      <WhatsAppFloat />
     </>
   );
 }

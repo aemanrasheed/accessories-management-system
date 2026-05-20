@@ -19,7 +19,7 @@ function CategoriesSection() {
         {categories.map((cat) => (
           <Link
             to={`/category/${cat.name}`}
-            key={cat.id}
+            key={cat._id}
             className="category-card"
             style={{ textDecoration: "none" }}
           >

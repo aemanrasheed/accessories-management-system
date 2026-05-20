@@ -6,22 +6,30 @@ function Navbar({ liked, cart }) {
   const navigate = useNavigate(); // ADD THIS
   const location = useLocation(); // ADD THIS - tells us which page we are on
 
-  // ADD THIS FUNCTION
   function handleScrollTo(sectionId) {
     if (location.pathname !== "/") {
-      // if not on home page, go to home first then scroll
       navigate("/");
       setTimeout(() => {
+        if (sectionId === "hero-section") {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        } else {
+          const section = document.getElementById(sectionId);
+          if (section) {
+            const top =
+              section.getBoundingClientRect().top + window.scrollY - 80;
+            window.scrollTo({ top, behavior: "smooth" });
+          }
+        }
+      }, 300);
+    } else {
+      if (sectionId === "hero-section") {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } else {
         const section = document.getElementById(sectionId);
         if (section) {
-          section.scrollIntoView({ behavior: "smooth" });
+          const top = section.getBoundingClientRect().top + window.scrollY - 80;
+          window.scrollTo({ top, behavior: "smooth" });
         }
-      }, 300); // wait for page to load then scroll
-    } else {
-      // already on home page, just scroll
-      const section = document.getElementById(sectionId);
-      if (section) {
-        section.scrollIntoView({ behavior: "smooth" });
       }
     }
   }
@@ -35,23 +43,32 @@ function Navbar({ liked, cart }) {
       </div>
 
       <div className={`navbar-links ${menuOpen ? "open" : ""}`}>
-        <Link to="/">Home</Link> {/* goes to top of home page */}
+        <span
+          onClick={() => handleScrollTo("hero-section")}
+          style={{ cursor: "pointer" }}
+        >
+          Home
+        </span>
         <span
           onClick={() => handleScrollTo("categories-section")}
           style={{ cursor: "pointer" }}
         >
           Categories
-        </span>{" "}
-        {/* scrolls to categories */}
+        </span>
+        <Link
+          to="/customize"
+          style={{ color: "white", fontWeight: "bold", textDecoration: "none" }}
+        >
+          Customize
+        </Link>{" "}
+        {/* ADD THIS */}
         <span
           onClick={() => handleScrollTo("footer-section")}
           style={{ cursor: "pointer" }}
         >
           Contact
-        </span>{" "}
-        {/* scrolls to footer */}
+        </span>
       </div>
-
       <div className="navbar-icons">
         <Link to="/wishlist" className="wishlist-icon">
           {" "}

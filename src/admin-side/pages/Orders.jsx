@@ -1,19 +1,8 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useState, useEffect } from "react"; // ADDED useEffect
 import Sidebar from "../components/Sidebar";
 import { FiSearch, FiPackage } from "react-icons/fi";
 import { MdPendingActions, MdCheckCircle, MdLocalShipping } from "react-icons/md";
 import "../styles/Orders.css";
-
-const initialOrders = [
-  { id: "#001", customer: "Sara K.", item: "Pearl Bow", amount: "Rs. 350", status: "Delivered", phone: "0300-1234567" },
-  { id: "#002", customer: "Hina M.", item: "Beaded Bracelet", amount: "Rs. 500", status: "Confirmed", phone: "0301-2345678" },
-  { id: "#003", customer: "Fatima R.", item: "Heart Locket", amount: "Rs. 800", status: "Pending", phone: "0302-3456789" },
-  { id: "#004", customer: "Ayesha T.", item: "Star Phone Charm", amount: "Rs. 300", status: "Delivered", phone: "0303-4567890" },
-  { id: "#005", customer: "Zara N.", item: "Pearl Bow", amount: "Rs. 350", status: "Pending", phone: "0304-5678901" },
-  { id: "#006", customer: "Maryam A.", item: "Velvet Bow", amount: "Rs. 400", status: "Confirmed", phone: "0305-6789012" },
-  { id: "#007", customer: "Noor F.", item: "Gold Bracelet", amount: "Rs. 700", status: "Pending", phone: "0306-7890123" },
-];
 
 const getBadgeClass = (status) => {
   if (status === "Pending") return "badge-pending";
@@ -30,24 +19,41 @@ const getSelectClass = (status) => {
 const filters = ["All", "Pending", "Confirmed", "Delivered"];
 
 const Orders = () => {
-  const [orders, setOrders] = useState(initialOrders);
+  // CHANGED: empty array instead of hardcoded orders
+  const [orders, setOrders] = useState([]);
   const [search, setSearch] = useState("");
   const [activeFilter, setActiveFilter] = useState("All");
-  const navigate = useNavigate();
+
+  // ADDED: fetch orders from backend when page loads
+  useEffect(() => {
+    fetch('http://localhost:5000/api/orders')
+      .then(res => res.json())
+      .then(data => setOrders(data))
+      .catch(err => console.log(err))
+  }, [])
 
   const filtered = orders.filter((o) => {
     const matchSearch =
-      o.customer.toLowerCase().includes(search.toLowerCase()) ||
-      o.id.toLowerCase().includes(search.toLowerCase()) ||
-      o.item.toLowerCase().includes(search.toLowerCase());
+      o.customerName.toLowerCase().includes(search.toLowerCase()) ||
+      o._id.toLowerCase().includes(search.toLowerCase())
     const matchFilter = activeFilter === "All" || o.status === activeFilter;
     return matchSearch && matchFilter;
   });
 
-  const handleStatusChange = (id, newStatus) => {
-    setOrders(orders.map((o) =>
-      o.id === id ? { ...o, status: newStatus } : o
-    ));
+  // CHANGED: updates status in backend
+  const handleStatusChange = async (id, newStatus) => {
+    try {
+      await fetch(`http://localhost:5000/api/orders/${id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: newStatus })
+      })
+      setOrders(orders.map((o) =>
+        o._id === id ? { ...o, status: newStatus } : o
+      ))
+    } catch (error) {
+      alert('Something went wrong!')
+    }
   };
 
   const totalOrders = orders.length;
@@ -61,12 +67,10 @@ const Orders = () => {
 
       <main className="orders-main page-animate">
 
-        {/* Top Bar */}
         <div className="orders-topbar">
           <h1>Orders</h1>
         </div>
 
-        {/* Stat Cards */}
         <div className="orders-stat-row">
           <div className="orders-stat-card">
             <div className="orders-stat-icon" style={{ background: "#e8f4fd" }}>
@@ -94,7 +98,6 @@ const Orders = () => {
           </div>
         </div>
 
-        {/* Actions Row */}
         <div className="orders-actions">
           <div className="orders-filters">
             {filters.map((f) => (
@@ -120,15 +123,14 @@ const Orders = () => {
           </div>
         </div>
 
-        {/* Table */}
         <div className="orders-card">
           <table className="orders-table">
             <thead>
               <tr>
                 <th>Order ID</th>
                 <th>Customer</th>
-                <th>Item</th>
-                <th>Amount</th>
+                <th>Items</th>
+                <th>Total</th>
                 <th>Status</th>
                 <th style={{ textAlign: "center" }}>Update Status</th>
               </tr>
@@ -142,18 +144,23 @@ const Orders = () => {
                 </tr>
               ) : (
                 filtered.map((order) => (
-                  <tr
-                    key={order.id}
-                    onClick={() => navigate(`/admin/orders/${order.id.replace("#", "")}`)}
-                    style={{ cursor: "pointer" }}
-                  >
-                    <td className="order-id">{order.id}</td>
+                  <tr key={order._id}>
+                    {/* CHANGED: using _id and slicing to show short id */}
+                    <td className="order-id">#{order._id.slice(-5)}</td>
                     <td>
-                      <div className="order-customer">{order.customer}</div>
-                      <div style={{ fontSize: "11px", color: "#aaa" }}>{order.phone}</div>
+                      {/* CHANGED: customerName instead of customer */}
+                      <div className="order-customer">{order.customerName}</div>
+                      <div style={{ fontSize: "11px", color: "#aaa" }}>{order.whatsapp}</div>
+                      <div style={{ fontSize: "11px", color: "#aaa" }}>{order.city}</div>
                     </td>
-                    <td>{order.item}</td>
-                    <td>{order.amount}</td>
+                    <td>
+                      {/* CHANGED: showing all items */}
+                      {order.items.map((item, index) => (
+                        <div key={index}>{item.name} x {item.quantity}</div>
+                      ))}
+                    </td>
+                    {/* CHANGED: showing total from database */}
+                    <td>Rs. {order.total}</td>
                     <td>
                       <span className={getBadgeClass(order.status)}>
                         {order.status}
@@ -166,7 +173,8 @@ const Orders = () => {
                       <select
                         className={getSelectClass(order.status)}
                         value={order.status}
-                        onChange={(e) => handleStatusChange(order.id, e.target.value)}
+                        // CHANGED: passing _id instead of id
+                        onChange={(e) => handleStatusChange(order._id, e.target.value)}
                       >
                         <option value="Pending">Pending</option>
                         <option value="Confirmed">Confirmed</option>
