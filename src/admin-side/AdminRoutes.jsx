@@ -9,6 +9,7 @@ import Orders from "./pages/Orders";
 import Customers from "./pages/Customers";
 import Reviews from "./pages/Reviews";
 import OrderDetail from "./pages/OrderDetail";
+import "./styles/global.css";
 
 const AdminRoutes = () => {
   return (

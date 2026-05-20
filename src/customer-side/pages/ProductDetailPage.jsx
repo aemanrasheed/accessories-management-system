@@ -1,5 +1,5 @@
 import { useParams, useNavigate } from "react-router-dom";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";  // ADDED useRef
 import "../styles/ReviewsSection.css";
 import "../styles/ProductDetailPage.css";
 
@@ -7,13 +7,7 @@ function StarRating({ value, onChange }) {
   return (
     <div className="star-rating">
       {[1, 2, 3, 4, 5].map((star) => (
-        <span
-          key={star}
-          onClick={() => onChange(star)}
-          className={star <= value ? "star filled" : "star"}
-        >
-          ★
-        </span>
+        <span key={star} onClick={() => onChange(star)} className={star <= value ? "star filled" : "star"}>★</span>
       ))}
     </div>
   );
@@ -30,6 +24,7 @@ function ProductDetailPage({ liked, toggleLike, addToCart }) {
   const [comment, setComment] = useState("");
   const [stars, setStars] = useState(0);
   const [startIndex, setStartIndex] = useState(0);
+  const pageRef = useRef(null);  // ADDED
 
   const currentReviews = reviews.slice(startIndex, startIndex + 3);
 
@@ -44,9 +39,7 @@ function ProductDetailPage({ liked, toggleLike, addToCart }) {
         }
         setLoading(false);
       })
-      .catch((err) => {
-        navigate("/");
-      });
+      .catch(() => navigate("/"));
   }, [productId]);
 
   useEffect(() => {
@@ -55,6 +48,21 @@ function ProductDetailPage({ liked, toggleLike, addToCart }) {
       .then((data) => setReviews(data))
       .catch((err) => console.log(err));
   }, [productId]);
+
+  // ADDED: fly-in on load
+  useEffect(() => {
+    if (!pageRef.current) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          pageRef.current.classList.add("fly-in-visible");
+        }
+      },
+      { threshold: 0.05 }
+    );
+    observer.observe(pageRef.current);
+    return () => observer.disconnect();
+  }, [loading]);  // ADDED: runs after loading finishes so ref is attached
 
   async function handleSubmit() {
     if (name === "" || comment === "" || stars === 0) return;
@@ -82,11 +90,11 @@ function ProductDetailPage({ liked, toggleLike, addToCart }) {
   }
 
   if (loading) return <h2 style={{ padding: "60px 90px" }}>Loading...</h2>;
-  if (!product)
-    return <h2 style={{ padding: "60px 90px" }}>Product not found!</h2>;
+  if (!product) return <h2 style={{ padding: "60px 90px" }}>Product not found!</h2>;
 
   return (
-    <div className="product-detail-page">
+    // ADDED: fly-in class and ref
+    <div className="product-detail-page fly-in" ref={pageRef}>
       <div className="product-detail-top">
         <div className="product-detail-image">
           <img src={product.image} alt={product.name} />
@@ -100,19 +108,12 @@ function ProductDetailPage({ liked, toggleLike, addToCart }) {
             <label>Quantity:</label>
             <input type="number" defaultValue={1} min={1} />
           </div>
-
           <button
             className="product-detail-btn"
             disabled={Number(product.stock) === 0}
             onClick={() => {
               if (Number(product.stock) > 0) {
-                addToCart({
-                  id: product._id,
-                  name: product.name,
-                  price: product.price,
-                  image: product.image,
-                  category: product.category,
-                });
+                addToCart({ id: product._id, name: product.name, price: product.price, image: product.image, category: product.category });
               }
             }}
           >
@@ -125,17 +126,8 @@ function ProductDetailPage({ liked, toggleLike, addToCart }) {
         <h2>Share your Precious Reviews</h2>
         <div className="review-form">
           <h3>Write a Review</h3>
-          <input
-            type="text"
-            placeholder="Your name"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-          />
-          <textarea
-            placeholder="Write your review here..."
-            value={comment}
-            onChange={(e) => setComment(e.target.value)}
-          />
+          <input type="text" placeholder="Your name" value={name} onChange={(e) => setName(e.target.value)} />
+          <textarea placeholder="Write your review here..." value={comment} onChange={(e) => setComment(e.target.value)} />
           <div>
             <label>Your Rating:</label>
             <StarRating value={stars} onChange={setStars} />
@@ -146,11 +138,8 @@ function ProductDetailPage({ liked, toggleLike, addToCart }) {
 
       <div className="product-reviews">
         <h2>Customer Reviews</h2>
-
         {reviews.length === 0 ? (
-          <p style={{ textAlign: "center", color: "#999", padding: "20px" }}>
-            No reviews yet. Be the first to review!
-          </p>
+          <p style={{ textAlign: "center", color: "#999", padding: "20px" }}>No reviews yet. Be the first to review!</p>
         ) : (
           <div className="reviews-carousel">
             <div className="reviews-grid">
@@ -164,49 +153,23 @@ function ProductDetailPage({ liked, toggleLike, addToCart }) {
                       <div className="review-card-meta">
                         <p className="review-name">{review.name}</p>
                         <p className="review-date">
-                          {new Date(review.createdAt).toLocaleDateString(
-                            "en-US",
-                            {
-                              month: "short",
-                              day: "numeric",
-                              year: "numeric",
-                            },
-                          )}
+                          {new Date(review.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
                         </p>
                       </div>
                     </div>
                     <div className="star-display">
                       {[1, 2, 3, 4, 5].map((star) => (
-                        <span
-                          key={star}
-                          className={
-                            star <= review.stars ? "star filled" : "star"
-                          }
-                        >
-                          ★
-                        </span>
+                        <span key={star} className={star <= review.stars ? "star filled" : "star"}>★</span>
                       ))}
                     </div>
                   </div>
-
                   <p className="review-text">"{review.comment}"</p>
                 </div>
               ))}
             </div>
-
             <div className="reviews-pagination">
-              <button
-                onClick={() => setStartIndex(startIndex - 1)}
-                disabled={startIndex === 0}
-              >
-                ‹
-              </button>
-              <button
-                onClick={() => setStartIndex(startIndex + 1)}
-                disabled={startIndex + 3 >= reviews.length}
-              >
-                ›
-              </button>
+              <button onClick={() => setStartIndex(startIndex - 1)} disabled={startIndex === 0}>‹</button>
+              <button onClick={() => setStartIndex(startIndex + 1)} disabled={startIndex + 3 >= reviews.length}>›</button>
             </div>
           </div>
         )}

@@ -22,41 +22,32 @@ const OrderDetail = () => {
   const navigate = useNavigate();
   const [order, setOrder] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [selectedPhoto, setSelectedPhoto] = useState(null);
 
   useEffect(() => {
     fetch(`http://localhost:5000/api/orders/${id}`)
       .then((res) => res.json())
-      .then((data) => {
-        setOrder(data);
-        setLoading(false);
-      })
-      .catch((err) => {
-        console.log(err);
-        setLoading(false);
-      });
+      .then((data) => { setOrder(data); setLoading(false); })
+      .catch((err) => { console.log(err); setLoading(false); });
   }, [id]);
 
-  if (loading) {
-    return (
-      <div className="orders-layout">
-        <Sidebar />
-        <main className="orderdetail-main">
-          <p style={{ color: "#aaa" }}>Loading order details...</p>
-        </main>
-      </div>
-    );
-  }
+  if (loading) return (
+    <div className="orders-layout">
+      <Sidebar />
+      <main className="orderdetail-main">
+        <p style={{ color: "#aaa" }}>Loading order details...</p>
+      </main>
+    </div>
+  );
 
-  if (!order) {
-    return (
-      <div className="orders-layout">
-        <Sidebar />
-        <main className="orderdetail-main">
-          <p style={{ color: "#e74c3c" }}>Order not found.</p>
-        </main>
-      </div>
-    );
-  }
+  if (!order) return (
+    <div className="orders-layout">
+      <Sidebar />
+      <main className="orderdetail-main">
+        <p style={{ color: "#e74c3c" }}>Order not found.</p>
+      </main>
+    </div>
+  );
 
   const total = order.total ||
     order.items?.reduce((sum, item) => sum + item.price * item.quantity, 0);
@@ -64,10 +55,8 @@ const OrderDetail = () => {
   return (
     <div className="orders-layout">
       <Sidebar />
-
       <main className="orderdetail-main page-animate">
 
-        {/* Top Bar */}
         <div className="orderdetail-topbar">
           <button className="btn-back" onClick={() => navigate("/admin/orders")}>
             <FiArrowLeft /> Back
@@ -78,7 +67,6 @@ const OrderDetail = () => {
           </div>
         </div>
 
-        {/* 3 Cards */}
         <div className="orderdetail-grid">
 
           {/* Card 1 - Customer Info */}
@@ -89,22 +77,10 @@ const OrderDetail = () => {
               </div>
               <h2>Customer Info</h2>
             </div>
-            <div className="orderdetail-info-row">
-              <span>Name</span>
-              <strong>{order.customerName}</strong>
-            </div>
-            <div className="orderdetail-info-row">
-              <span>Phone</span>
-              <strong>{order.whatsapp || "—"}</strong>
-            </div>
-            <div className="orderdetail-info-row">
-              <span>City</span>
-              <strong>{order.city || "—"}</strong>
-            </div>
-            <div className="orderdetail-info-row">
-              <span>Address</span>
-              <strong>{order.address || "—"}</strong>
-            </div>
+            <div className="orderdetail-info-row"><span>Name</span><strong>{order.customerName}</strong></div>
+            <div className="orderdetail-info-row"><span>Phone</span><strong>{order.whatsapp || "—"}</strong></div>
+            <div className="orderdetail-info-row"><span>City</span><strong>{order.city || "—"}</strong></div>
+            <div className="orderdetail-info-row"><span>Address</span><strong>{order.address || "—"}</strong></div>
             <div className="orderdetail-info-row">
               <span>Order Type</span>
               <span style={{
@@ -120,30 +96,48 @@ const OrderDetail = () => {
               <span>Status</span>
               <span className={getBadgeClass(order.status)}>{order.status}</span>
             </div>
-            <div className="orderdetail-info-row">
-              <span>Order Date</span>
-              <strong>{formatDate(order.createdAt)}</strong>
-            </div>
+            <div className="orderdetail-info-row"><span>Order Date</span><strong>{formatDate(order.createdAt)}</strong></div>
           </div>
 
-          {/* Card 2 - Notes (center) */}
+          {/* Card 2 - Notes or Custom Details */}
           <div className="orderdetail-card">
             <div className="orderdetail-card-header">
               <div className="orderdetail-card-icon" style={{ background: "#f5f0ff" }}>
                 <FiFileText style={{ color: "#7c5cbf" }} />
               </div>
-              <h2>Notes & Description</h2>
+              <h2>{order.orderType === "Custom" ? "Customization Details" : "Notes & Description"}</h2>
             </div>
-            <div className="orderdetail-notes-box">
-              {order.notes ? (
-                <p>{order.notes}</p>
-              ) : (
-                <p className="orderdetail-notes-empty">No notes added for this order.</p>
-              )}
-            </div>
+
+            {order.orderType === "Custom" ? (
+              <>
+                <div className="orderdetail-info-row"><span>Category</span><strong>{order.category || "—"}</strong></div>
+                <div className="orderdetail-info-row"><span>Color</span><strong>{order.color || "—"}</strong></div>
+                <div className="orderdetail-info-row"><span>Material</span><strong>{order.material || "—"}</strong></div>
+                <div className="orderdetail-info-row"><span>Description</span><strong>{order.description || "—"}</strong></div>
+                {order.photos?.length > 0 && (
+                  <div style={{ marginTop: "15px" }}>
+                    <span style={{ fontSize: "13px", color: "#aaa" }}>Reference Photos</span>
+                    <div style={{ display: "flex", gap: "10px", flexWrap: "wrap", marginTop: "8px" }}>
+                      {order.photos.map((url, i) => (
+                        <img key={i} src={url} alt={`ref-${i}`}
+                          onClick={() => setSelectedPhoto(url)}
+                          style={{ width: "80px", height: "80px", objectFit: "cover",
+                            borderRadius: "8px", cursor: "pointer" }} />
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </>
+            ) : (
+              <div className="orderdetail-notes-box">
+                {order.notes
+                  ? <p>{order.notes}</p>
+                  : <p className="orderdetail-notes-empty">No notes added for this order.</p>}
+              </div>
+            )}
           </div>
 
-          {/* Card 3 - Order Summary (right) */}
+          {/* Card 3 - Order Summary */}
           <div className="orderdetail-card">
             <div className="orderdetail-card-header">
               <div className="orderdetail-card-icon" style={{ background: "#e8f4fd" }}>
@@ -151,33 +145,59 @@ const OrderDetail = () => {
               </div>
               <h2>Order Summary</h2>
             </div>
-            <table className="orderdetail-table">
-              <thead>
-                <tr>
-                  <th>Item</th>
-                  <th style={{ textAlign: "center" }}>Qty</th>
-                  <th style={{ textAlign: "right" }}>Price</th>
-                  <th style={{ textAlign: "right" }}>Subtotal</th>
-                </tr>
-              </thead>
-              <tbody>
-                {order.items?.map((item, index) => (
-                  <tr key={index}>
-                    <td>{item.name}</td>
-                    <td style={{ textAlign: "center" }}>{item.quantity}</td>
-                    <td style={{ textAlign: "right" }}>Rs. {item.price}</td>
-                    <td style={{ textAlign: "right" }}>Rs. {item.price * item.quantity}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-            <div className="orderdetail-total">
-              <span>Total Amount</span>
-              <strong>Rs. {total}</strong>
-            </div>
+            {order.orderType === "Custom" ? (
+              <p className="orderdetail-notes-empty">This is a custom order. No standard items.</p>
+            ) : (
+              <>
+                <table className="orderdetail-table">
+                  <thead>
+                    <tr>
+                      <th>Item</th>
+                      <th style={{ textAlign: "center" }}>Qty</th>
+                      <th style={{ textAlign: "right" }}>Price</th>
+                      <th style={{ textAlign: "right" }}>Subtotal</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {order.items?.map((item, index) => (
+                      <tr key={index}>
+                        <td>{item.name}</td>
+                        <td style={{ textAlign: "center" }}>{item.quantity}</td>
+                        <td style={{ textAlign: "right" }}>Rs. {item.price}</td>
+                        <td style={{ textAlign: "right" }}>Rs. {item.price * item.quantity}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                <div className="orderdetail-total">
+                  <span>Total Amount</span>
+                  <strong>Rs. {total}</strong>
+                </div>
+              </>
+            )}
           </div>
 
         </div>
+
+        {/* Lightbox */}
+        {selectedPhoto && (
+          <div onClick={() => setSelectedPhoto(null)} style={{
+            position: "fixed", top: 0, left: 0, width: "100vw", height: "100vh",
+            background: "rgba(0,0,0,0.85)", display: "flex", alignItems: "center",
+            justifyContent: "center", zIndex: 99999, cursor: "pointer",
+          }}>
+            <img src={selectedPhoto} alt="full" style={{
+              maxWidth: "90%", maxHeight: "90%", borderRadius: "12px",
+              boxShadow: "0 10px 40px rgba(0,0,0,0.5)",
+              marginRight: "20%"
+            }} />
+            <span style={{
+              position: "absolute", top: "20px", right: "30px",
+              color: "white", fontSize: "30px", cursor: "pointer"
+            }}>✕</span>
+          </div>
+        )}
+
       </main>
     </div>
   );

@@ -1,10 +1,27 @@
+import { useEffect, useRef } from "react";  // ADDED useEffect, useRef
 import ProductCard from "../components/ProductCard";
 
 function WishlistPage({ liked, toggleLike }) {
-  return (
-    <div className="category-page">
-      <h2 className="category-page-title">My Wishlist 🤍</h2>
+  const pageRef = useRef(null);  // ADDED
 
+  // ADDED: fly-in on load
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          pageRef.current.classList.add("fly-in-visible");
+        }
+      },
+      { threshold: 0.05 }
+    );
+    if (pageRef.current) observer.observe(pageRef.current);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    // ADDED: fly-in class and ref
+    <div className="category-page fly-in" ref={pageRef}>
+      <h2 className="category-page-title">My Wishlist 🤍</h2>
       {liked.length === 0 ? (
         <p className="empty-wishlist">You haven't liked any products yet!</p>
       ) : (
@@ -24,7 +41,7 @@ function WishlistPage({ liked, toggleLike }) {
         </div>
       )}
     </div>
-  )
+  );
 }
 
-export default WishlistPage
+export default WishlistPage;

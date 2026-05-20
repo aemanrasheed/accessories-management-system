@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";  // ADDED useRef
 import { Link } from "react-router-dom";
 import "../styles/CartPage.css";
 
@@ -9,12 +9,26 @@ function CartPage({ cart, removeFromCart, clearCart }) {
   const [address, setAddress] = useState("");
   const [whatsapp, setWhatsapp] = useState("");
   const [description, setDescription] = useState("");
+  const pageRef = useRef(null);  // ADDED
+
+  // ADDED: fly-in on load
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          pageRef.current.classList.add("fly-in-visible");
+        }
+      },
+      { threshold: 0.05 }
+    );
+    if (pageRef.current) observer.observe(pageRef.current);
+    return () => observer.disconnect();
+  }, []);
 
   const total = cart.reduce((sum, p) => sum + p.price * p.quantity, 0);
 
   async function handleOrder() {
     if (name === "" || city === "" || address === "" || whatsapp === "") return;
-
     try {
       const response = await fetch("http://localhost:5000/api/orders", {
         method: "POST",
@@ -32,12 +46,10 @@ function CartPage({ cart, removeFromCart, clearCart }) {
             quantity: p.quantity,
             image: p.image,
           })),
-          
           total: cart.reduce((sum, p) => sum + p.price * p.quantity, 0),
           status: "Pending",
         }),
       });
-
       if (response.ok) {
         clearCart();
         setOrderPlaced(true);
@@ -54,18 +66,12 @@ function CartPage({ cart, removeFromCart, clearCart }) {
       <div className="cart-page">
         <div className="order-success">
           <h2>🎉 Order Placed Successfully!</h2>
-          <p>
-            Thank you {name}! Your order will be delivered to {city}.
-          </p>
+          <p>Thank you {name}! Your order will be delivered to {city}.</p>
           <p>We will contact you on WhatsApp: {whatsapp}</p>
           <Link
             to="/"
             className="product-detail-btn"
-            style={{
-              textDecoration: "none",
-              marginTop: "20px",
-              display: "inline-block",
-            }}
+            style={{ textDecoration: "none", marginTop: "20px", display: "inline-block" }}
           >
             Continue Shopping
           </Link>
@@ -73,8 +79,10 @@ function CartPage({ cart, removeFromCart, clearCart }) {
       </div>
     );
   }
+
   return (
-    <div className="cart-page">
+    // ADDED: fly-in class and ref
+    <div className="cart-page fly-in" ref={pageRef}>
       <h2 className="category-page-title">My Cart 🛒</h2>
 
       {cart.length === 0 ? (
@@ -88,17 +96,10 @@ function CartPage({ cart, removeFromCart, clearCart }) {
                 <div className="cart-item-info">
                   <h3>{product.name}</h3>
                   <p className="cart-item-category">{product.category}</p>
-                  <p className="cart-item-price">
-                    Rs. {product.price} x {product.quantity}
-                  </p>
-                  <p className="cart-item-total">
-                    Total: Rs. {product.price * product.quantity}
-                  </p>
+                  <p className="cart-item-price">Rs. {product.price} x {product.quantity}</p>
+                  <p className="cart-item-total">Total: Rs. {product.price * product.quantity}</p>
                 </div>
-                <button
-                  className="cart-remove-btn"
-                  onClick={() => removeFromCart(product.id)}
-                >
+                <button className="cart-remove-btn" onClick={() => removeFromCart(product.id)}>
                   Remove
                 </button>
               </div>
@@ -110,9 +111,7 @@ function CartPage({ cart, removeFromCart, clearCart }) {
               <h3>Order Summary</h3>
               {cart.map((product) => (
                 <div className="bill-row" key={product.id}>
-                  <span>
-                    {product.name} x {product.quantity}
-                  </span>
+                  <span>{product.name} x {product.quantity}</span>
                   <span>Rs. {product.price * product.quantity}</span>
                 </div>
               ))}
@@ -124,39 +123,17 @@ function CartPage({ cart, removeFromCart, clearCart }) {
 
             <div className="cart-form">
               <h3>Delivery Details</h3>
-              <input
-                type="text"
-                placeholder="Your Name"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-              />
-              <input
-                type="text"
-                placeholder="City"
-                value={city}
-                onChange={(e) => setCity(e.target.value)}
-              />
-              <input
-                type="text"
-                placeholder="Full Address"
-                value={address}
-                onChange={(e) => setAddress(e.target.value)}
-              />
-              <input
-                type="text"
-                placeholder="WhatsApp Number"
-                value={whatsapp}
-                onChange={(e) => setWhatsapp(e.target.value)}
-              />
+              <input type="text" placeholder="Your Name" value={name} onChange={(e) => setName(e.target.value)} />
+              <input type="text" placeholder="City" value={city} onChange={(e) => setCity(e.target.value)} />
+              <input type="text" placeholder="Full Address" value={address} onChange={(e) => setAddress(e.target.value)} />
+              <input type="text" placeholder="WhatsApp Number" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} />
               <textarea
                 placeholder="Any special instructions? (optional)"
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 style={{ resize: "none", height: "80px" }}
               />
-              <button className="place-order-btn" onClick={handleOrder}>
-                Place Order
-              </button>
+              <button className="place-order-btn" onClick={handleOrder}>Place Order</button>
             </div>
           </div>
         </div>

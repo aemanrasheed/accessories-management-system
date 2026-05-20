@@ -55,13 +55,7 @@ function Navbar({ liked, cart }) {
         >
           Categories
         </span>
-        <Link
-          to="/customize"
-          style={{ color: "white", fontWeight: "bold", textDecoration: "none" }}
-        >
-          Customize
-        </Link>{" "}
-        {/* ADD THIS */}
+        <Link to="/customize">Customize</Link>
         <span
           onClick={() => handleScrollTo("footer-section")}
           style={{ cursor: "pointer" }}
