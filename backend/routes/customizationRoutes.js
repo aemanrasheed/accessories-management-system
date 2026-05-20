@@ -1,13 +1,18 @@
-const express = require('express')
-const router = express.Router()
+// 1. IMPORTS
+const express = require("express");
 const {
   getCustomizations,
   createCustomization,
-  updateCustomizationStatus
-} = require('../controllers/customizationController')
+  updateCustomizationStatus,
+} = require("../controllers/customizationController");
 
-router.get('/', getCustomizations)
-router.post('/', createCustomization)
-router.put('/:id', updateCustomizationStatus)
+// 2. ROUTER
+const router = express.Router();
 
-module.exports = router
+// 3. ROUTES
+router.get("/", getCustomizations);
+router.post("/", createCustomization);
+router.put("/:id", updateCustomizationStatus);
+
+// 4. EXPORT
+module.exports = router;

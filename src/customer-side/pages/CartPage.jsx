@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";  // ADDED useRef
+import { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import "../styles/CartPage.css";
 
@@ -9,9 +9,8 @@ function CartPage({ cart, removeFromCart, clearCart }) {
   const [address, setAddress] = useState("");
   const [whatsapp, setWhatsapp] = useState("");
   const [description, setDescription] = useState("");
-  const pageRef = useRef(null);  // ADDED
+  const pageRef = useRef(null);
 
-  // ADDED: fly-in on load
   useEffect(() => {
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -27,8 +26,8 @@ function CartPage({ cart, removeFromCart, clearCart }) {
 
   const total = cart.reduce((sum, p) => sum + p.price * p.quantity, 0);
 
-  async function handleOrder() {
-    if (name === "" || city === "" || address === "" || whatsapp === "") return;
+  async function handleOrder(e) {
+    e.preventDefault();
     try {
       const response = await fetch("http://localhost:5000/api/orders", {
         method: "POST",
@@ -81,7 +80,6 @@ function CartPage({ cart, removeFromCart, clearCart }) {
   }
 
   return (
-    // ADDED: fly-in class and ref
     <div className="cart-page fly-in" ref={pageRef}>
       <h2 className="category-page-title">My Cart 🛒</h2>
 
@@ -121,20 +119,54 @@ function CartPage({ cart, removeFromCart, clearCart }) {
               </div>
             </div>
 
-            <div className="cart-form">
+            <form className="cart-form" onSubmit={handleOrder}>
               <h3>Delivery Details</h3>
-              <input type="text" placeholder="Your Name" value={name} onChange={(e) => setName(e.target.value)} />
-              <input type="text" placeholder="City" value={city} onChange={(e) => setCity(e.target.value)} />
-              <input type="text" placeholder="Full Address" value={address} onChange={(e) => setAddress(e.target.value)} />
-              <input type="text" placeholder="WhatsApp Number" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} />
+              <input
+                type="text"
+                placeholder="Your Name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                pattern="[A-Za-z\s]{3,}"
+                title="Name must be at least 3 letters"
+                required
+              />
+              <input
+                type="text"
+                placeholder="City"
+                value={city}
+                onChange={(e) => setCity(e.target.value)}
+                pattern="[A-Za-z\s]{2,}"
+                title="City must contain only letters"
+                required
+              />
+              <input
+                type="text"
+                placeholder="Full Address"
+                value={address}
+                onChange={(e) => setAddress(e.target.value)}
+                minLength={5}
+                title="Please enter a valid address"
+                required
+              />
+              <input
+                type="text"
+                placeholder="WhatsApp Number"
+                value={whatsapp}
+                onChange={(e) => setWhatsapp(e.target.value)}
+                maxLength={11}
+                minLength={11}
+                pattern="[0-9]{11}"
+                title="Enter a valid 11-digit number"
+                required
+              />
               <textarea
                 placeholder="Any special instructions? (optional)"
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 style={{ resize: "none", height: "80px" }}
               />
-              <button className="place-order-btn" onClick={handleOrder}>Place Order</button>
-            </div>
+              <button type="submit" className="place-order-btn">Place Order</button>
+            </form>
           </div>
         </div>
       )}

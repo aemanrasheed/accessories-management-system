@@ -1,15 +1,25 @@
-const express = require('express')
-const router = express.Router()
+// 1. IMPORTS
+const express = require("express");
 const {
   getAllReviews,
   getProductReviews,
   createReview,
-  deleteReview  
-} = require('../controllers/reviewController')
+  deleteReview,
+} = require("../controllers/reviewController");
 
-router.get('/', getAllReviews)                           // all reviews for homepage
-router.get('/:productId', getProductReviews)            // reviews for specific product
-router.post('/', createReview)   
-router.delete('/:id', deleteReview)                       // add a review
+// 2. ROUTER
+const router = express.Router();
 
-module.exports = router
+// 3. ROUTES
+// Read
+router.get("/", getAllReviews);
+router.get("/:productId", getProductReviews);
+
+// Create
+router.post("/", createReview);
+
+// Delete
+router.delete("/:id", deleteReview);
+
+// 4. EXPORT
+module.exports = router;

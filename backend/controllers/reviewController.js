@@ -1,6 +1,7 @@
+// 1. IMPORTS
 const Review = require("../models/Review");
 
-// Get all reviews (for homepage)
+// 2. READ ALL
 const getAllReviews = async (req, res) => {
   try {
     const reviews = await Review.find();
@@ -10,7 +11,7 @@ const getAllReviews = async (req, res) => {
   }
 };
 
-// Get reviews for specific product
+// 3. READ BY PRODUCT
 const getProductReviews = async (req, res) => {
   try {
     const reviews = await Review.find({ productId: req.params.productId });
@@ -20,7 +21,7 @@ const getProductReviews = async (req, res) => {
   }
 };
 
-// Add review
+// 4. CREATE
 const createReview = async (req, res) => {
   try {
     const review = new Review(req.body);
@@ -31,7 +32,7 @@ const createReview = async (req, res) => {
   }
 };
 
-// ADD THIS
+// 5. DELETE
 const deleteReview = async (req, res) => {
   try {
     await Review.findByIdAndDelete(req.params.id);
@@ -41,6 +42,7 @@ const deleteReview = async (req, res) => {
   }
 };
 
+// 6. EXPORTS
 module.exports = {
   getAllReviews,
   getProductReviews,

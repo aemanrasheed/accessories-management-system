@@ -1,5 +1,7 @@
+// 1. IMPORTS
 const Order = require("../models/Order");
 
+// 2. READ
 const getOrders = async (req, res) => {
   try {
     const orders = await Order.find().sort({ createdAt: -1 });
@@ -19,6 +21,7 @@ const getOrderById = async (req, res) => {
   }
 };
 
+// 3. CREATE STANDARD ORDER
 const createOrder = async (req, res) => {
   try {
     const order = new Order(req.body);
@@ -29,6 +32,7 @@ const createOrder = async (req, res) => {
   }
 };
 
+// 4. CREATE CUSTOM ORDER
 const createCustomOrder = async (req, res) => {
   try {
     const photos = req.files
@@ -58,12 +62,13 @@ const createCustomOrder = async (req, res) => {
   }
 };
 
+// 5. UPDATE STATUS
 const updateOrderStatus = async (req, res) => {
   try {
     const order = await Order.findByIdAndUpdate(
       req.params.id,
       { status: req.body.status },
-      { new: true }
+      { new: true },
     );
     res.json(order);
   } catch (error) {
@@ -71,6 +76,7 @@ const updateOrderStatus = async (req, res) => {
   }
 };
 
+// 6. DELETE
 const deleteOrder = async (req, res) => {
   try {
     await Order.findByIdAndDelete(req.params.id);
@@ -80,6 +86,7 @@ const deleteOrder = async (req, res) => {
   }
 };
 
+// 7. EXPORTS
 module.exports = {
   getOrders,
   getOrderById,

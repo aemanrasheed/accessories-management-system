@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";  // ADDED useRef
+import { useState, useEffect, useRef } from "react";
 import "../styles/CustomizePage.css";
 
 function CustomizePage() {
@@ -10,7 +10,7 @@ function CustomizePage() {
     name: "", whatsapp: "", city: "", address: "",
     category: "", color: "", material: "", description: "",
   });
-  const pageRef = useRef(null);  // ADDED
+  const pageRef = useRef(null);
 
   useEffect(() => {
     if (submitted) window.scrollTo({ top: 0, behavior: "smooth" });
@@ -23,7 +23,6 @@ function CustomizePage() {
       .catch((err) => console.log(err));
   }, []);
 
-  // ADDED: fly-in on load
   useEffect(() => {
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -83,41 +82,67 @@ function CustomizePage() {
   }
 
   return (
-    // ADDED: fly-in class and ref
     <div className="customize-page fly-in" ref={pageRef}>
       <div className="customize-header">
-        <h1>Request Customization</h1>
+        <h1>Request Customization 🎀</h1>
         <p>Tell us what you want and we will make it just for you!</p>
       </div>
 
       <div className="customize-form-wrapper">
         <form onSubmit={handleSubmit} className="customize-form">
+
           <div className="customize-form-grid">
             <div className="form-group">
               <label>Your Name *</label>
-              <input type="text" name="name" value={formData.name} onChange={handleChange} placeholder="e.g. Sara Khan" required />
+              <input
+                type="text" name="name" value={formData.name}
+                onChange={handleChange} placeholder="e.g. Sara Khan"
+                pattern="[A-Za-z\s]{3,}"
+                title="Name must be at least 3 letters"
+                required
+              />
             </div>
             <div className="form-group">
               <label>WhatsApp Number *</label>
-              <input type="text" name="whatsapp" value={formData.whatsapp} onChange={handleChange} placeholder="e.g. 03001234567" required />
+              <input
+                type="text" name="whatsapp" value={formData.whatsapp}
+                onChange={handleChange} placeholder="e.g. 03001234567"
+                maxLength={11} minLength={11}
+                pattern="[0-9]{11}"
+                title="Enter a valid 11-digit number"
+                required
+              />
             </div>
           </div>
 
           <div className="customize-form-grid">
             <div className="form-group">
               <label>City *</label>
-              <input type="text" name="city" value={formData.city} onChange={handleChange} placeholder="e.g. Lahore" required />
+              <input
+                type="text" name="city" value={formData.city}
+                onChange={handleChange} placeholder="e.g. Lahore"
+                pattern="[A-Za-z\s]{2,}"
+                title="City must contain only letters"
+                required
+              />
             </div>
             <div className="form-group">
               <label>Full Address *</label>
-              <input type="text" name="address" value={formData.address} onChange={handleChange} placeholder="e.g. House 5, Street 3" required />
+              <input
+                type="text" name="address" value={formData.address}
+                onChange={handleChange} placeholder="e.g. House 5, Street 3"
+                minLength={5}
+                title="Please enter a valid address"
+                required
+              />
             </div>
           </div>
 
           <div className="customize-form-grid">
             <div className="form-group">
               <label>Category *</label>
-              <select name="category" value={formData.category} onChange={handleChange} required>
+              <select name="category" value={formData.category}
+                onChange={handleChange} required>
                 <option value="">Select Category</option>
                 {categories.map((cat) => (
                   <option key={cat._id} value={cat.name}>{cat.name}</option>
@@ -126,18 +151,36 @@ function CustomizePage() {
             </div>
             <div className="form-group">
               <label>Color Preference *</label>
-              <input type="text" name="color" value={formData.color} onChange={handleChange} placeholder="e.g. Pink, White, Red" required />
+              <input
+                type="text" name="color" value={formData.color}
+                onChange={handleChange} placeholder="e.g. Pink, White, Red"
+                pattern="[A-Za-z\s,]{2,}"
+                title="Enter valid color names"
+                required
+              />
             </div>
           </div>
 
           <div className="form-group">
             <label>Material Preference (optional)</label>
-            <input type="text" name="material" value={formData.material} onChange={handleChange} placeholder="e.g. Satin, Velvet, Beads" />
+            <input
+              type="text" name="material" value={formData.material}
+              onChange={handleChange} placeholder="e.g. Satin, Velvet, Beads"
+              pattern="[A-Za-z\s,]{2,}"
+              title="Enter valid material names"
+            />
           </div>
 
           <div className="form-group">
             <label>Description *</label>
-            <textarea name="description" value={formData.description} onChange={handleChange} placeholder="Describe your customization in detail..." required />
+            <textarea
+              name="description" value={formData.description}
+              onChange={handleChange}
+              placeholder="Describe your customization in detail..."
+              minLength={10}
+              title="Description must be at least 10 characters"
+              required
+            />
           </div>
 
           <div className="form-group">
@@ -159,16 +202,20 @@ function CustomizePage() {
                 </div>
               ))}
               {photoPreviews.length < 5 && (
-                <div className="photo-add-btn" onClick={() => document.getElementById("photoInput").click()}>
+                <div className="photo-add-btn"
+                  onClick={() => document.getElementById("photoInput").click()}>
                   <span>📷</span>
                   <p>{photoPreviews.length === 0 ? "Add Photo" : "Add Another"}</p>
                 </div>
               )}
             </div>
-            <input id="photoInput" type="file" accept="image/*" multiple onChange={handlePhoto} style={{ display: "none" }} />
+            <input id="photoInput" type="file" accept="image/*" multiple
+              onChange={handlePhoto} style={{ display: "none" }} />
           </div>
 
-          <button type="submit" className="customize-submit-btn">Submit Request</button>
+          <button type="submit" className="customize-submit-btn">
+            Submit Request
+          </button>
         </form>
       </div>
     </div>
