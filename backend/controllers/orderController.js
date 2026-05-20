@@ -1,46 +1,46 @@
-const Order = require('../models/Order')
+const Order = require("../models/Order");
 
 const getOrders = async (req, res) => {
   try {
-    const orders = await Order.find().sort({ createdAt: -1 })
-    res.json(orders)
+    const orders = await Order.find().sort({ createdAt: -1 });
+    res.json(orders);
   } catch (error) {
-    res.status(500).json({ message: error.message })
+    res.status(500).json({ message: error.message });
   }
-}
+};
 
 const getOrderById = async (req, res) => {
   try {
-    const order = await Order.findById(req.params.id)
-    if (!order) return res.status(404).json({ message: 'Order not found' })
-    res.json(order)
+    const order = await Order.findById(req.params.id);
+    if (!order) return res.status(404).json({ message: "Order not found" });
+    res.json(order);
   } catch (error) {
-    res.status(500).json({ message: error.message })
+    res.status(500).json({ message: error.message });
   }
-}
+};
 
 const createOrder = async (req, res) => {
   try {
-    const order = new Order(req.body)
-    const savedOrder = await order.save()
-    res.status(201).json(savedOrder)
+    const order = new Order(req.body);
+    const savedOrder = await order.save();
+    res.status(201).json(savedOrder);
   } catch (error) {
-    res.status(400).json({ message: error.message })
+    res.status(400).json({ message: error.message });
   }
-}
+};
 
 const createCustomOrder = async (req, res) => {
   try {
     const photos = req.files
-      ? req.files.map(f => `http://localhost:5000/uploads/${f.filename}`)
-      : []
+      ? req.files.map((f) => `http://localhost:5000/uploads/${f.filename}`)
+      : [];
 
     const order = new Order({
       customerName: req.body.name,
       city: req.body.city,
       address: req.body.address,
       whatsapp: req.body.whatsapp,
-      orderType: 'Custom',
+      orderType: "Custom",
       category: req.body.category,
       color: req.body.color,
       material: req.body.material,
@@ -48,33 +48,43 @@ const createCustomOrder = async (req, res) => {
       photos: photos,
       items: [],
       total: 0,
-      status: 'Pending'
-    })
+      status: "Pending",
+    });
 
-    const savedOrder = await order.save()
-    res.status(201).json(savedOrder)
+    const savedOrder = await order.save();
+    res.status(201).json(savedOrder);
   } catch (error) {
-    res.status(400).json({ message: error.message })
+    res.status(400).json({ message: error.message });
   }
-}
+};
 
 const updateOrderStatus = async (req, res) => {
   try {
     const order = await Order.findByIdAndUpdate(
       req.params.id,
       { status: req.body.status },
-      { new: true }
-    )
-    res.json(order)
+      { new: true },
+    );
+    res.json(order);
   } catch (error) {
-    res.status(400).json({ message: error.message })
+    res.status(400).json({ message: error.message });
   }
-}
+};
+
+const deleteOrder = async (req, res) => {
+  try {
+    await Order.findByIdAndDelete(req.params.id);
+    res.json({ message: "Order deleted successfully" });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
 
 module.exports = {
   getOrders,
   getOrderById,
   createOrder,
   createCustomOrder,
-  updateOrderStatus
-}
+  updateOrderStatus,
+  deleteOrder,
+};

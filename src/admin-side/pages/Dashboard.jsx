@@ -17,49 +17,49 @@ const Dashboard = () => {
   });
   const navigate = useNavigate();
 
-  // State for real data
   const [totalProducts, setTotalProducts] = useState(0);
+  const [totalOrders, setTotalOrders] = useState(0);
+  const [totalCustomers, setTotalCustomers] = useState(0);
   const [outOfStockItems, setOutOfStockItems] = useState([]);
+  const [recentOrders, setRecentOrders] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  // Hardcoded for now (no backend routes yet)
-  const totalOrders = 128;
-  const totalCustomers = 56;
-
-  const recentOrders = [
-    { id: "#001", customer: "Sara K.", item: "Pearl Bow", status: "Delivered", amount: "Rs. 350", date: "May 1, 2026" },
-    { id: "#002", customer: "Hina M.", item: "Beaded Bracelet", status: "Confirmed", amount: "Rs. 500", date: "May 3, 2026" },
-    { id: "#003", customer: "Fatima R.", item: "Heart Locket", status: "Pending", amount: "Rs. 800", date: "May 5, 2026" },
-    { id: "#004", customer: "Ayesha T.", item: "Star Phone Charm", status: "Delivered", amount: "Rs. 300", date: "May 7, 2026" },
-    { id: "#005", customer: "Zara N.", item: "Pearl Bow", status: "Pending", amount: "Rs. 350", date: "May 9, 2026" },
-  ];
-
-  // Fetch products from backend
+  // Fetch products
   useEffect(() => {
-    const fetchProducts = async () => {
-      try {
-        const response = await fetch("http://localhost:5000/api/products");
-        const data = await response.json();
-
+    fetch("http://localhost:5000/api/products")
+      .then((res) => res.json())
+      .then((data) => {
         setTotalProducts(data.length);
-
-        // Filter out of stock products (stock === 0)
         const outOfStock = data
           .filter((product) => Number(product.stock) === 0)
           .map((product) => ({
             name: product.name,
             category: product.category,
           }));
-
         setOutOfStockItems(outOfStock);
-      } catch (error) {
-        console.error("Error fetching products:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
+      })
+      .catch((err) => console.error("Error fetching products:", err));
+  }, []);
 
-    fetchProducts();
+  // Fetch orders + count unique customers by whatsapp
+  useEffect(() => {
+    fetch("http://localhost:5000/api/orders")
+      .then((res) => res.json())
+      .then((data) => {
+        setTotalOrders(data.length);
+
+        // Count unique customers by whatsapp number
+        const uniqueCustomers = new Set(data.map((order) => order.whatsapp));
+        setTotalCustomers(uniqueCustomers.size);
+
+        // Sort by date and get last 10
+        const sorted = [...data].sort((a, b) =>
+          new Date(b.createdAt) - new Date(a.createdAt)
+        );
+        setRecentOrders(sorted.slice(0, 10));
+      })
+      .catch((err) => console.error("Error fetching orders:", err))
+      .finally(() => setLoading(false));
   }, []);
 
   return (
@@ -97,10 +97,20 @@ const Dashboard = () => {
             />
           </div>
           <div onClick={() => navigate("/admin/orders")} style={{ cursor: "pointer" }}>
-            <StatCard icon={<FiPackage />} label="Total Orders" value={totalOrders} bgColor="#e8f4fd" />
+            <StatCard
+              icon={<FiPackage />}
+              label="Total Orders"
+              value={loading ? "..." : totalOrders}
+              bgColor="#e8f4fd"
+            />
           </div>
           <div onClick={() => navigate("/admin/customers")} style={{ cursor: "pointer" }}>
-            <StatCard icon={<FiUsers />} label="Total Customers" value={totalCustomers} bgColor="#eafaf1" />
+            <StatCard
+              icon={<FiUsers />}
+              label="Total Customers"
+              value={loading ? "..." : totalCustomers}
+              bgColor="#eafaf1"
+            />
           </div>
           <div onClick={() => navigate("/admin/inventory")} style={{ cursor: "pointer" }}>
             <StatCard
@@ -123,29 +133,43 @@ const Dashboard = () => {
                 <tr>
                   <th>Order ID</th>
                   <th>Customer</th>
-                  <th>Item</th>
-                  <th>Amount</th>
+                  <th>Total</th>
                   <th style={{ textAlign: "center" }}>Date</th>
                   <th>Status</th>
                 </tr>
               </thead>
               <tbody>
-                {recentOrders.map((order) => (
-                  <tr key={order.id}>
-                    <td style={{ color: "#ae6b6b", fontWeight: "600" }}>{order.id}</td>
-                    <td>{order.customer}</td>
-                    <td>{order.item}</td>
-                    <td>{order.amount}</td>
-                    <td style={{ color: "#aaa", fontSize: "12px", textAlign: "center" }}>
-                      {order.date}
-                    </td>
-                    <td>
-                      <span className={getBadgeClass(order.status)}>
-                        {order.status}
-                      </span>
+                {recentOrders.length === 0 ? (
+                  <tr>
+                    <td colSpan="5" style={{ textAlign: "center", color: "#aaa", padding: "2rem" }}>
+                      No orders found.
                     </td>
                   </tr>
-                ))}
+                ) : (
+                  recentOrders.map((order) => (
+                    <tr key={order._id}>
+                      <td style={{ color: "#ae6b6b", fontWeight: "600" }}>
+                        #{order._id.slice(-5)}
+                      </td>
+                      <td>{order.customerName}</td>
+                      <td>Rs. {order.total}</td>
+                      <td style={{ color: "#aaa", fontSize: "12px", textAlign: "center" }}>
+                        {order.createdAt
+                          ? new Date(order.createdAt).toLocaleDateString("en-US", {
+                              month: "short",
+                              day: "numeric",
+                              year: "numeric",
+                            })
+                          : "N/A"}
+                      </td>
+                      <td>
+                        <span className={getBadgeClass(order.status)}>
+                          {order.status}
+                        </span>
+                      </td>
+                    </tr>
+                  ))
+                )}
               </tbody>
             </table>
           </div>
