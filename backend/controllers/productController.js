@@ -1,6 +1,12 @@
 const Product = require("../models/Product");
 const Review = require("../models/Review");
 
+// Mock admin credentials array for prototype viva simulation
+let mockAdminCredentials = {
+  username: "Umaira",
+  password: "adminpassword123"
+};
+
 const getProducts = async (req, res) => {
   try {
     const products = await Product.find();
@@ -24,8 +30,8 @@ const getProductById = async (req, res) => {
 
 const createProduct = async (req, res) => {
   try {
-    console.log("File:", req.file); // to see if file is coming
-    console.log("Body:", req.body); // to see if form data is coming
+    console.log("File:", req.file); 
+    console.log("Body:", req.body); 
 
     const imageUrl = req.file
       ? `http://localhost:5000/uploads/${req.file.filename}`
@@ -63,10 +69,29 @@ const updateProduct = async (req, res) => {
 const deleteProduct = async (req, res) => {
   try {
     await Product.findByIdAndDelete(req.params.id);
-    await Review.deleteMany({ productId: req.params.id }); // ADD THIS
+    await Review.deleteMany({ productId: req.params.id }); 
     res.json({ message: "Product and reviews deleted successfully" });
   } catch (error) {
     res.status(500).json({ message: error.message });
+  }
+};
+
+// --- NEW FUNCTION: Update Admin Credentials ---
+const updateAdminCredentials = async (req, res) => {
+  try {
+    const { username, password } = req.body;
+
+    if (username) mockAdminCredentials.username = username;
+    if (password) mockAdminCredentials.password = password;
+
+    console.log("Updated Admin profile memory payload records:", mockAdminCredentials);
+
+    res.status(200).json({
+      message: "Credentials updated successfully!",
+      username: mockAdminCredentials.username,
+    });
+  } catch (error) {
+    res.status(500).json({ message: "Internal server update error" });
   }
 };
 
@@ -76,4 +101,5 @@ module.exports = {
   createProduct,
   updateProduct,
   deleteProduct,
+  updateAdminCredentials, // Make sure this is exported at the bottom!
 };
