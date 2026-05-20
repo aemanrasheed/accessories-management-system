@@ -19,14 +19,15 @@ const Login = () => {
     setLoading(true);
     setTimeout(() => {
       if (formData.email === "admin@gmail.com" && formData.password === "admin123") {
+        localStorage.setItem("isAdminAuthenticated", "true"); // Saves session validation flag
         navigate("/admin/dashboard");
-      }else {
+      } else {
         setError("Invalid email or password.");
         setLoading(false);
       }
     }, 1000);
   };
-
+  
   return (
     <div className="login-container" style={{ backgroundImage: `url(${bgImage})` }}>
       <div className="login-card">

@@ -1,4 +1,5 @@
 import { Routes, Route } from "react-router-dom";
+import ProtectedRoute from "./components/ProtectedRoute"; // Imported Guard
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
 import Products from "./pages/Products";
@@ -14,16 +15,19 @@ import "./styles/global.css";
 const AdminRoutes = () => {
   return (
     <Routes>
+      {/* Public Login Route */}
       <Route path="login" element={<Login />} />
-      <Route path="dashboard" element={<Dashboard />} />
-      <Route path="products" element={<Products />} />
-      <Route path="products/add" element={<AddProduct />} />
-      <Route path="products/edit/:id" element={<EditProduct />} />
-      <Route path="categories" element={<Categories />} />
-      <Route path="orders" element={<Orders />} />
-      <Route path="customers" element={<Customers />} />
-      <Route path="orders/:id" element={<OrderDetail />} />
-      <Route path="reviews" element={<Reviews />} />
+
+      {/* All Private Guarded Routes */}
+      <Route path="dashboard" element={<ProtectedRoute><Dashboard /></ProtectedRoute>} />
+      <Route path="products" element={<ProtectedRoute><Products /></ProtectedRoute>} />
+      <Route path="products/add" element={<ProtectedRoute><AddProduct /></ProtectedRoute>} />
+      <Route path="products/edit/:id" element={<ProtectedRoute><EditProduct /></ProtectedRoute>} />
+      <Route path="categories" element={<ProtectedRoute><Categories /></ProtectedRoute>} />
+      <Route path="orders" element={<ProtectedRoute><Orders /></ProtectedRoute>} />
+      <Route path="customers" element={<ProtectedRoute><Customers /></ProtectedRoute>} />
+      <Route path="orders/:id" element={<ProtectedRoute><OrderDetail /></ProtectedRoute>} />
+      <Route path="reviews" element={<ProtectedRoute><Reviews /></ProtectedRoute>} />
     </Routes>
   );
 };

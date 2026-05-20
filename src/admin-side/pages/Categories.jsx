@@ -41,7 +41,18 @@ const Categories = () => {
   };
 
   const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
+    const { name, value } = e.target;
+
+    // If typing in the icon field, block standard text letters and numbers
+    if (name === "icon") {
+      const textRegex = /[a-zA-Z0-9]/;
+      if (textRegex.test(value)) {
+        // Skip updating state if they try to type text
+        return;
+      }
+    }
+
+    setFormData({ ...formData, [name]: value });
   };
 
   const handleSave = async (e) => {

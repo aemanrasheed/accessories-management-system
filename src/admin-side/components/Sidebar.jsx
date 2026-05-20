@@ -30,6 +30,7 @@ const Sidebar = () => {
   };
 
   const confirmLogout = () => {
+    localStorage.removeItem("isAdminAuthenticated"); // Clears session flag
     setShowLogoutModal(false);
     navigate("/admin/login");
   };
