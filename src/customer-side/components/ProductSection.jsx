@@ -18,7 +18,7 @@ function ProductSection({ liked, toggleLike }) {
   }, []); // empty [] = run only once when page loads
 
   return (
-    <div className="product-section">
+    <div className="product-section" id="products-section">
       <div className="section-header">
         <h2>Our Products</h2>
         <Link to="/all-products" className="view-all">
