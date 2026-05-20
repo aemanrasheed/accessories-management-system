@@ -279,7 +279,20 @@
     color: #aaa;
     margin-top: 2px;
   }
-  
+  /* ==========================================================
+   REMOVE THE EXTRA BLACK-OUTLINED SPEECH BUBBLE LAYER
+   This cleanly hides ONLY the duplicate icon from above!
+   ========================================================== */
+a[href*="wa.me"] svg:not(:first-child),
+a[href*="wa.me"] i[class*="comment"],
+a[href*="wa.me"] i[class*="chat"],
+a[href*="wa.me"] .bi-chat-dots,
+a[href*="wa.me"] svg path[d*="M20"], 
+a[href*="wa.me"] svg[class*="chat"] {
+  display: none !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
  /* Responsive */
 @media (max-width: 1200px) {
     .stat-cards-row {
@@ -388,5 +401,46 @@
     .orders-table th:nth-child(3),
     .orders-table td:nth-child(3) {
       display: none;
+    }
+  }
+  @media (max-width: 768px) {
+    .dashboard-layout {
+      display: block;
+    }
+  
+    .dashboard-main {
+      margin-left: 0 !important;
+      padding: 1rem;
+      padding-top: 4.5rem;
+      width: 100%;
+      box-sizing: border-box;
+    }
+  
+    .stat-cards-row {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.75rem;
+    }
+  
+    .dashboard-bottom-row {
+      grid-template-columns: 1fr;
+    }
+  
+    .topbar-search {
+      display: none;
+    }
+  
+    .topbar-welcome {
+      display: none;
+    }
+  }
+  
+  @media (max-width: 480px) {
+    .stat-cards-row {
+      grid-template-columns: 1fr;
+    }
+  
+    .dashboard-main {
+      padding: 0.75rem;
+      padding-top: 4.5rem;
     }
   }

@@ -15,8 +15,7 @@ import ProductDetailPage from "./customer-side/pages/ProductDetailPage";
 import WishlistPage from "./customer-side/pages/WishlishPage";
 import CartPage from "./customer-side/pages/CartPage";
 import CustomizePage from "./customer-side/pages/CustomizePage";
-import WhatsAppFloat from "./customer-side/components/WhatsAppFloat";
-
+import WhatsAppFloat from "./customer-side/components/WhatsappFloat";
 import "./customer-side/styles/Navbar.css";
 import "./customer-side/styles/HeroSection.css";
 import "./customer-side/styles/ProductSection.css";
@@ -24,7 +23,6 @@ import "./customer-side/styles/CategoriesSection.css";
 import "./customer-side/styles/ReviewsSection.css";
 import "./customer-side/styles/Footer.css";
 
-// OUTSIDE App function
 function ScrollToTop() {
   const { pathname } = useLocation();
   useEffect(() => {
@@ -33,7 +31,6 @@ function ScrollToTop() {
   return null;
 }
 
-// OUTSIDE App function
 function HomePage({ liked, toggleLike }) {
   return (
     <div>
@@ -65,8 +62,8 @@ function App() {
     if (exists) {
       setCart(
         cart.map((p) =>
-          p.id === product.id ? { ...p, quantity: p.quantity + 1 } : p,
-        ),
+          p.id === product.id ? { ...p, quantity: p.quantity + 1 } : p
+        )
       );
     } else {
       setCart([...cart, { ...product, quantity: 1 }]);
@@ -85,6 +82,7 @@ function App() {
     <>
       <ScrollToTop />
       <Routes>
+
         <Route
           path="/"
           element={
@@ -92,9 +90,11 @@ function App() {
               <Navbar liked={liked} cart={cart} />
               <HomePage liked={liked} toggleLike={toggleLike} />
               <Footer />
+              <WhatsAppFloat />
             </>
           }
         />
+
         <Route
           path="/category/:categoryName"
           element={
@@ -102,9 +102,11 @@ function App() {
               <Navbar liked={liked} cart={cart} />
               <CategoryPage liked={liked} toggleLike={toggleLike} />
               <Footer />
+              <WhatsAppFloat />
             </>
           }
         />
+
         <Route
           path="/all-products"
           element={
@@ -112,9 +114,11 @@ function App() {
               <Navbar liked={liked} cart={cart} />
               <AllProductsPage liked={liked} toggleLike={toggleLike} />
               <Footer />
+              <WhatsAppFloat />
             </>
           }
         />
+
         <Route
           path="/product/:productId"
           element={
@@ -126,9 +130,11 @@ function App() {
                 addToCart={addToCart}
               />
               <Footer />
+              <WhatsAppFloat />
             </>
           }
         />
+
         <Route
           path="/wishlist"
           element={
@@ -136,9 +142,11 @@ function App() {
               <Navbar liked={liked} cart={cart} />
               <WishlistPage liked={liked} toggleLike={toggleLike} />
               <Footer />
+              <WhatsAppFloat />
             </>
           }
         />
+
         <Route
           path="/cart"
           element={
@@ -150,10 +158,10 @@ function App() {
                 clearCart={clearCart}
               />
               <Footer />
+              <WhatsAppFloat />
             </>
           }
         />
-        <Route path="/admin/*" element={<AdminRoutes />} />
 
         <Route
           path="/customize"
@@ -162,11 +170,15 @@ function App() {
               <Navbar liked={liked} cart={cart} />
               <CustomizePage />
               <Footer />
+              <WhatsAppFloat />
             </>
           }
         />
+
+        {/* Admin - no WhatsAppFloat here */}
+        <Route path="/admin/*" element={<AdminRoutes />} />
+
       </Routes>
-      <WhatsAppFloat />
     </>
   );
 }

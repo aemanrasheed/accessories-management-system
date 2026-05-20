@@ -15,4 +15,7 @@ router.post("/", upload.single("image"), createProduct);
 router.put("/:id", upload.single("image"), updateProduct);  // FIXED
 router.delete("/:id", deleteProduct);
 
+// Add this route right near your other product routes
+router.put('/update-credentials', productController.updateAdminCredentials);
+
 module.exports = router;
