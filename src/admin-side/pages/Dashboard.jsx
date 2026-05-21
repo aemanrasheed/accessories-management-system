@@ -26,9 +26,14 @@ const Dashboard = () => {
   const [loading, setLoading] = useState(true);
 
   // --- NEW: Change Credentials Modal States ---
-  const [adminName, setAdminName] = useState("Umaira");
+  const [adminName, setAdminName] = useState(
+    localStorage.getItem("adminName") || "Umaira"
+  );
+  const [username, setUsername] = useState(
+    localStorage.getItem("adminName") || "Umaira"
+  );
   const [showModal, setShowModal] = useState(false);
-  const [username, setUsername] = useState(adminName);
+ 
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [message, setMessage] = useState({ type: "", text: "" });
@@ -72,41 +77,30 @@ const Dashboard = () => {
   }, []);
 
   // --- NEW: Form Submit Handler for Updating Credentials ---
-  const handleUpdateCredentials = async (e) => {
+  const handleUpdateCredentials = (e) => {
     e.preventDefault();
-    
+  
     if (password && password !== confirmPassword) {
       setMessage({ type: "error", text: "Passwords do not match!" });
       return;
     }
-
-    try {
-      const response = await fetch("http://localhost:5000/api/products/update-credentials", {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ username, password }),
-      });
-
-      const data = await response.json();
-
-      if (response.ok) {
-        setMessage({ type: "success", text: "Credentials updated successfully!" });
-        setAdminName(username); // Dynamically update the layout header badge name string
-        setTimeout(() => {
-          setShowModal(false);
-          setPassword("");
-          setConfirmPassword("");
-          setMessage({ type: "", text: "" });
-        }, 1500);
-      } else {
-        setMessage({ type: "error", text: data.message || "Something went wrong." });
-      }
-    } catch (error) {
-      setMessage({ type: "error", text: "Failed to reach server. Try again." });
+  
+    localStorage.setItem("adminName", username);
+    if (password) {
+      localStorage.setItem("adminPassword", password);
     }
+  
+    setMessage({ type: "success", text: "Credentials updated successfully!" });
+    setAdminName(username);
+  
+    setTimeout(() => {
+      setShowModal(false);
+      setPassword("");
+      setConfirmPassword("");
+      setMessage({ type: "", text: "" });
+    }, 1500);
   };
+
 
   return (
     <div className="dashboard-layout">

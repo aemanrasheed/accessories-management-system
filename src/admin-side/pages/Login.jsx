@@ -17,9 +17,13 @@ const Login = () => {
   const handleSubmit = (e) => {
     e.preventDefault();
     setLoading(true);
+  
+    const savedPassword = localStorage.getItem("adminPassword") || "admin123";
+    const savedEmail = "admin@gmail.com";
+  
     setTimeout(() => {
-      if (formData.email === "admin@gmail.com" && formData.password === "admin123") {
-        localStorage.setItem("isAdminAuthenticated", "true"); // Saves session validation flag
+      if (formData.email === savedEmail && formData.password === savedPassword) {
+        localStorage.setItem("isAdminAuthenticated", "true");
         navigate("/admin/dashboard");
       } else {
         setError("Invalid email or password.");
