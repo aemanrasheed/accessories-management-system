@@ -96,9 +96,13 @@ function CustomizePage() {
               <label>Your Name *</label>
               <input
                 type="text" name="name" value={formData.name}
-                onChange={handleChange} placeholder="e.g. Sara Khan"
-                pattern="[A-Za-z\s]{3,}"
-                title="Name must be at least 3 letters"
+                onChange={(e) => {
+                  const val = e.target.value.replace(/[^A-Za-z\s]/g, "");
+                  setFormData({ ...formData, name: val });
+                }}
+                placeholder="e.g. Sara Khan"
+                maxLength={50}
+                minLength={3}
                 required
               />
             </div>
@@ -106,10 +110,15 @@ function CustomizePage() {
               <label>WhatsApp Number *</label>
               <input
                 type="text" name="whatsapp" value={formData.whatsapp}
-                onChange={handleChange} placeholder="e.g. 03001234567"
-                maxLength={11} minLength={11}
+                onChange={(e) => {
+                  const val = e.target.value.replace(/[^0-9]/g, "");
+                  setFormData({ ...formData, whatsapp: val });
+                }}
+                placeholder="e.g. 03001234567"
+                maxLength={11}
+                minLength={11}
                 pattern="[0-9]{11}"
-                title="Enter a valid 11-digit number"
+                title="Enter a valid 11-digit WhatsApp number"
                 required
               />
             </div>
@@ -120,9 +129,13 @@ function CustomizePage() {
               <label>City *</label>
               <input
                 type="text" name="city" value={formData.city}
-                onChange={handleChange} placeholder="e.g. Lahore"
-                pattern="[A-Za-z\s]{2,}"
-                title="City must contain only letters"
+                onChange={(e) => {
+                  const val = e.target.value.replace(/[^A-Za-z\s]/g, "");
+                  setFormData({ ...formData, city: val });
+                }}
+                placeholder="e.g. Lahore"
+                maxLength={50}
+                minLength={2}
                 required
               />
             </div>
@@ -130,9 +143,10 @@ function CustomizePage() {
               <label>Full Address *</label>
               <input
                 type="text" name="address" value={formData.address}
-                onChange={handleChange} placeholder="e.g. House 5, Street 3"
+                onChange={handleChange}
+                placeholder="e.g. House 5, Street 3"
+                maxLength={100}
                 minLength={5}
-                title="Please enter a valid address"
                 required
               />
             </div>
@@ -153,9 +167,13 @@ function CustomizePage() {
               <label>Color Preference *</label>
               <input
                 type="text" name="color" value={formData.color}
-                onChange={handleChange} placeholder="e.g. Pink, White, Red"
-                pattern="[A-Za-z\s,]{2,}"
-                title="Enter valid color names"
+                onChange={(e) => {
+                  const val = e.target.value.replace(/[^A-Za-z\s,]/g, "");
+                  setFormData({ ...formData, color: val });
+                }}
+                placeholder="e.g. Pink, White, Red"
+                maxLength={50}
+                minLength={2}
                 required
               />
             </div>
@@ -165,9 +183,12 @@ function CustomizePage() {
             <label>Material Preference (optional)</label>
             <input
               type="text" name="material" value={formData.material}
-              onChange={handleChange} placeholder="e.g. Satin, Velvet, Beads"
-              pattern="[A-Za-z\s,]{2,}"
-              title="Enter valid material names"
+              onChange={(e) => {
+                const val = e.target.value.replace(/[^A-Za-z\s,]/g, "");
+                setFormData({ ...formData, material: val });
+              }}
+              placeholder="e.g. Satin, Velvet, Beads"
+              maxLength={50}
             />
           </div>
 
@@ -177,10 +198,13 @@ function CustomizePage() {
               name="description" value={formData.description}
               onChange={handleChange}
               placeholder="Describe your customization in detail..."
+              maxLength={500}
               minLength={10}
-              title="Description must be at least 10 characters"
               required
             />
+            <p style={{ fontSize: "12px", color: "#aaa", textAlign: "right", margin: "4px 0 0" }}>
+              {formData.description.length}/500
+            </p>
           </div>
 
           <div className="form-group">

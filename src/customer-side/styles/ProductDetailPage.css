@@ -211,6 +211,12 @@
   opacity: 0.75;
 }
 
+@keyframes pulse {
+  0%   { opacity: 1;   }
+  50%  { opacity: 0.4; }
+  100% { opacity: 1;   }
+}
+
 @media (max-width: 768px) {
   .product-detail-top {
     flex-direction: column;
