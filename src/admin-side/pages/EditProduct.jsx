@@ -9,9 +9,15 @@ const EditProduct = () => {
   const { id } = useParams();
 
   const [categories, setCategories] = useState([]);
-  const [imagePreview, setImagePreview] = useState(null);  
+  const [imagePreview, setImagePreview] = useState(null);
   const [formData, setFormData] = useState({
-    name: "", category: "", price: "", stock: "", material: "", description: "", image: null
+    name: "",
+    category: "",
+    price: "",
+    stock: "",
+    material: "",
+    description: "",
+    image: null,
   });
 
   // ADDED: fetch real product data from backend and pre-fill form
@@ -26,9 +32,9 @@ const EditProduct = () => {
           stock: data.stock || "",
           material: data.material || "",
           description: data.description || "",
-          image: null,  // new image only if admin uploads one
+          image: null, // new image only if admin uploads one
         });
-        setImagePreview(data.image || null);  // ADDED: show existing image
+        setImagePreview(data.image || null);
       })
       .catch((err) => console.log(err));
   }, [id]);
@@ -66,7 +72,7 @@ const EditProduct = () => {
       data.append("material", formData.material);
       data.append("description", formData.description);
       if (formData.image) {
-        data.append("image", formData.image);  // only append if new image selected
+        data.append("image", formData.image); // only append if new image selected
       }
 
       const response = await fetch(`http://localhost:5000/api/products/${id}`, {
@@ -90,9 +96,11 @@ const EditProduct = () => {
       <Sidebar />
 
       <main className="productform-main">
-
         <div className="productform-topbar">
-          <button className="btn-back" onClick={() => navigate("/admin/products")}>
+          <button
+            className="btn-back"
+            onClick={() => navigate("/admin/products")}
+          >
             <FiArrowLeft /> Back
           </button>
           <div>
@@ -104,7 +112,6 @@ const EditProduct = () => {
         <div className="productform-card">
           <form onSubmit={handleSubmit}>
             <div className="form-grid">
-
               <div className="form-group">
                 <label>Product Name *</label>
                 <input
@@ -120,7 +127,12 @@ const EditProduct = () => {
 
               <div className="form-group">
                 <label>Category *</label>
-                <select name="category" value={formData.category} onChange={handleChange} required>
+                <select
+                  name="category"
+                  value={formData.category}
+                  onChange={handleChange}
+                  required
+                >
                   <option value="">Select Category</option>
                   {categories.map((cat) => (
                     <option key={cat._id} value={cat.name}>
@@ -179,7 +191,11 @@ const EditProduct = () => {
                     style={{ display: "none" }}
                   />
                   {imagePreview ? (
-                    <img src={imagePreview} alt="Preview" className="file-upload-preview" />
+                    <img
+                      src={imagePreview}
+                      alt="Preview"
+                      className="file-upload-preview"
+                    />
                   ) : (
                     <div className="file-upload-placeholder">
                       <FiUpload size={22} color="#ae6b6b" />
@@ -200,21 +216,22 @@ const EditProduct = () => {
                   autoComplete="off"
                 />
               </div>
-
             </div>
 
             <div className="form-actions">
-              <button type="button" className="btn-cancel" onClick={() => navigate("/admin/products")}>
+              <button
+                type="button"
+                className="btn-cancel"
+                onClick={() => navigate("/admin/products")}
+              >
                 Cancel
               </button>
               <button type="submit" className="btn-save">
                 Update Product
               </button>
             </div>
-
           </form>
         </div>
-
       </main>
     </div>
   );
