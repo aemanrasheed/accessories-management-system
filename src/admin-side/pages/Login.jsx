@@ -14,28 +14,42 @@ const Login = () => {
     setError("");
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
-  
-    const savedPassword = localStorage.getItem("adminPassword") || "admin123";
-    const savedEmail = "admin@gmail.com";
-  
-    setTimeout(() => {
-      if (formData.email === savedEmail && formData.password === savedPassword) {
-        localStorage.setItem("isAdminAuthenticated", "true");
+
+    try {
+      const res = await fetch("http://localhost:5000/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: formData.email,
+          password: formData.password,
+        }),
+      });
+
+      const data = await res.json();
+
+      if (res.ok) {
+        sessionStorage.setItem("isAdminAuthenticated", "true");
+        sessionStorage.setItem("adminToken", data.token); // store the real token too
         navigate("/admin/dashboard");
       } else {
-        setError("Invalid email or password.");
-        setLoading(false);
+        setError(data.message || "Invalid email or password.");
       }
-    }, 1000);
+    } catch (err) {
+      setError("Something went wrong. Please try again.");
+    } finally {
+      setLoading(false);
+    }
   };
-  
-  return (
-    <div className="login-container" style={{ backgroundImage: `url(${bgImage})` }}>
-      <div className="login-card">
 
+  return (
+    <div
+      className="login-container"
+      style={{ backgroundImage: `url(${bgImage})` }}
+    >
+      <div className="login-card">
         {/* Left Panel */}
         <div className="login-left">
           <div className="login-circle-1" />
@@ -44,12 +58,9 @@ const Login = () => {
 
           <div className="login-left-content">
             <h2>Bows by Mary</h2>
-            <p style={{ fontSize: "16px" }}>
-              HandCrafted With Love
-            </p>
+            <p style={{ fontSize: "16px" }}>HandCrafted With Love</p>
             <div className="login-divider" />
           </div>
-
         </div>
 
         {/* Right Panel */}
@@ -61,7 +72,6 @@ const Login = () => {
           <h3>LOGIN</h3>
 
           <form className="login-form" onSubmit={handleSubmit}>
-
             <div className="login-input-group">
               <span>✉</span>
               <input
@@ -75,7 +85,15 @@ const Login = () => {
             </div>
 
             <div className="login-input-group">
-            <span style={{ color: "#ae6b6b", marginRight: "10px", fontSize: "16px" }}>🔒︎</span>
+              <span
+                style={{
+                  color: "#ae6b6b",
+                  marginRight: "10px",
+                  fontSize: "16px",
+                }}
+              >
+                🔒︎
+              </span>
               <input
                 type="password"
                 name="password"
@@ -97,10 +115,8 @@ const Login = () => {
                 {loading ? "..." : "LOGIN"}
               </button>
             </div>
-
           </form>
         </div>
-
       </div>
     </div>
   );

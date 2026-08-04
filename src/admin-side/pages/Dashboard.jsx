@@ -11,13 +11,15 @@ const getBadgeClass = (status) => {
   if (status === "Delivered") return "badge badge-delivered";
 };
 
+const ADMIN_EMAIL = "admin@gmail.com"; // matches the account created in seedAdmin.js
+
 const Dashboard = () => {
   const today = new Date().toLocaleDateString("en-US", {
     weekday: "long", year: "numeric", month: "long", day: "numeric"
   });
   const navigate = useNavigate();
 
-  // --- Your Existing States ---
+  // --- Dashboard data states ---
   const [totalProducts, setTotalProducts] = useState(0);
   const [totalOrders, setTotalOrders] = useState(0);
   const [totalCustomers, setTotalCustomers] = useState(0);
@@ -25,7 +27,7 @@ const Dashboard = () => {
   const [recentOrders, setRecentOrders] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  // --- NEW: Change Credentials Modal States ---
+  // --- Change Credentials Modal states ---
   const [adminName, setAdminName] = useState(
     localStorage.getItem("adminName") || "Umaira"
   );
@@ -33,10 +35,10 @@ const Dashboard = () => {
     localStorage.getItem("adminName") || "Umaira"
   );
   const [showModal, setShowModal] = useState(false);
- 
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [message, setMessage] = useState({ type: "", text: "" });
+  const [saving, setSaving] = useState(false);
 
   // Fetch products
   useEffect(() => {
@@ -62,11 +64,9 @@ const Dashboard = () => {
       .then((data) => {
         setTotalOrders(data.length);
 
-        // Count unique customers by whatsapp number
         const uniqueCustomers = new Set(data.map((order) => order.whatsapp));
         setTotalCustomers(uniqueCustomers.size);
 
-        // Sort by date and get last 10
         const sorted = [...data].sort((a, b) =>
           new Date(b.createdAt) - new Date(a.createdAt)
         );
@@ -76,31 +76,49 @@ const Dashboard = () => {
       .finally(() => setLoading(false));
   }, []);
 
-  // --- NEW: Form Submit Handler for Updating Credentials ---
-  const handleUpdateCredentials = (e) => {
+  // --- Real backend-connected credentials update ---
+  const handleUpdateCredentials = async (e) => {
     e.preventDefault();
-  
+
     if (password && password !== confirmPassword) {
       setMessage({ type: "error", text: "Passwords do not match!" });
       return;
     }
-  
-    localStorage.setItem("adminName", username);
-    if (password) {
-      localStorage.setItem("adminPassword", password);
-    }
-  
-    setMessage({ type: "success", text: "Credentials updated successfully!" });
-    setAdminName(username);
-  
-    setTimeout(() => {
-      setShowModal(false);
-      setPassword("");
-      setConfirmPassword("");
-      setMessage({ type: "", text: "" });
-    }, 1500);
-  };
 
+    setSaving(true);
+
+    try {
+      if (password) {
+        const res = await fetch("http://localhost:5000/api/auth/change-password", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: ADMIN_EMAIL, newPassword: password }),
+        });
+        const data = await res.json();
+
+        if (!res.ok) {
+          setMessage({ type: "error", text: data.message || "Failed to update password." });
+          setSaving(false);
+          return;
+        }
+      }
+
+      localStorage.setItem("adminName", username);
+      setAdminName(username);
+      setMessage({ type: "success", text: "Credentials updated successfully!" });
+
+      setTimeout(() => {
+        setShowModal(false);
+        setPassword("");
+        setConfirmPassword("");
+        setMessage({ type: "", text: "" });
+      }, 1500);
+    } catch (err) {
+      setMessage({ type: "error", text: "Something went wrong. Please try again." });
+    } finally {
+      setSaving(false);
+    }
+  };
 
   return (
     <div className="dashboard-layout">
@@ -116,22 +134,20 @@ const Dashboard = () => {
           </div>
 
           <div className="topbar-right">
-            {/* Added style flex wrapper properties to keep alignment fully inline with settings toggle wheel */}
             <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
               <div className="topbar-welcome">
                 <span>Welcome back,</span>
                 <strong> {adminName}</strong>
               </div>
-              
-              {/* Settings gear action item button element */}
-              <button 
+
+              <button
                 onClick={() => setShowModal(true)}
-                style={{ 
-                  background: "none", 
-                  border: "none", 
-                  cursor: "pointer", 
-                  fontSize: "18px", 
-                  display: "flex", 
+                style={{
+                  background: "none",
+                  border: "none",
+                  cursor: "pointer",
+                  fontSize: "18px",
+                  display: "flex",
                   alignItems: "center",
                   padding: "4px"
                 }}
@@ -182,7 +198,6 @@ const Dashboard = () => {
         {/* Bottom Data Row */}
         <div className="dashboard-bottom-row">
 
-          {/* Recent Orders Section Table */}
           <div className="dashboard-card">
             <h2>Recent Orders</h2>
             <table className="orders-table">
@@ -231,7 +246,6 @@ const Dashboard = () => {
             </table>
           </div>
 
-          {/* Out of Stock Side Pane List */}
           <div className="dashboard-card">
             <h2>🚫 Out of Stock</h2>
             {loading ? (
@@ -265,15 +279,13 @@ const Dashboard = () => {
         </div>
       </main>
 
-      {/* ==================================================== */}
-      {/* NEW: CHANGE CREDENTIALS MODAL LIGHTBOX OVERLAY      */}
-      {/* ==================================================== */}
+      {/* Change Credentials Modal */}
       {showModal && (
         <div style={{ position: "fixed", top: 0, left: 0, width: "100vw", height: "100vh", backgroundColor: "rgba(0,0,0,0.4)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 100000 }}>
           <div style={{ backgroundColor: "white", padding: "2.5rem", borderRadius: "16px", width: "400px", boxShadow: "0 8px 30px rgba(0,0,0,0.15)" }}>
-            
+
             <h3 style={{ margin: "0 0 1.5rem", color: "#ae6b6b", fontSize: "20px", fontWeight: "700" }}>Change Credentials</h3>
-            
+
             {message.text && (
               <div style={{ padding: "10px", borderRadius: "8px", marginBottom: "1rem", fontSize: "13px", fontWeight: "600", textAlign: "center", backgroundColor: message.type === "success" ? "#eafaf1" : "#fff0f0", color: message.type === "success" ? "#27ae60" : "#ae6b6b" }}>
                 {message.text}
@@ -283,50 +295,51 @@ const Dashboard = () => {
             <form onSubmit={handleUpdateCredentials}>
               <div style={{ marginBottom: "1.25rem" }}>
                 <label style={{ display: "block", fontSize: "12px", color: "#888", fontWeight: "600", marginBottom: "6px", textTransform: "uppercase" }}>Admin Name</label>
-                <input 
-                  type="text" 
-                  value={username} 
-                  onChange={(e) => setUsername(e.target.value)} 
-                  required 
+                <input
+                  type="text"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  required
                   style={{ width: "100%", padding: "10px 14px", border: "1px solid #f5eeee", borderRadius: "8px", outline: "none", fontSize: "14px", color: "#333", boxSizing: "border-box" }}
                 />
               </div>
 
               <div style={{ marginBottom: "1.25rem" }}>
                 <label style={{ display: "block", fontSize: "12px", color: "#888", fontWeight: "600", marginBottom: "6px", textTransform: "uppercase" }}>New Password</label>
-                <input 
-                  type="password" 
-                  placeholder="Leave blank to keep current" 
-                  value={password} 
-                  onChange={(e) => setPassword(e.target.value)} 
+                <input
+                  type="password"
+                  placeholder="Leave blank to keep current"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
                   style={{ width: "100%", padding: "10px 14px", border: "1px solid #f5eeee", borderRadius: "8px", outline: "none", fontSize: "14px", color: "#333", boxSizing: "border-box" }}
                 />
               </div>
 
               <div style={{ marginBottom: "1.5rem" }}>
                 <label style={{ display: "block", fontSize: "12px", color: "#888", fontWeight: "600", marginBottom: "6px", textTransform: "uppercase" }}>Confirm New Password</label>
-                <input 
-                  type="password" 
-                  placeholder="Confirm new password" 
-                  value={confirmPassword} 
-                  onChange={(e) => setConfirmPassword(e.target.value)} 
+                <input
+                  type="password"
+                  placeholder="Confirm new password"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
                   style={{ width: "100%", padding: "10px 14px", border: "1px solid #f5eeee", borderRadius: "8px", outline: "none", fontSize: "14px", color: "#333", boxSizing: "border-box" }}
                 />
               </div>
 
               <div style={{ display: "flex", gap: "12px", justifyContent: "flex-end" }}>
-                <button 
-                  type="button" 
+                <button
+                  type="button"
                   onClick={() => { setShowModal(false); setMessage({ type: "", text: "" }); }}
                   style={{ background: "#f9f4f4", border: "none", padding: "10px 18px", borderRadius: "8px", color: "#aaa", fontSize: "13px", fontWeight: "600", cursor: "pointer" }}
                 >
                   Cancel
                 </button>
-                <button 
-                  type="submit" 
+                <button
+                  type="submit"
+                  disabled={saving}
                   style={{ background: "#ae6b6b", border: "none", padding: "10px 22px", borderRadius: "8px", color: "white", fontSize: "13px", fontWeight: "600", cursor: "pointer", boxShadow: "0 4px 12px rgba(174,107,107,0.2)" }}
                 >
-                  Save Changes
+                  {saving ? "Saving..." : "Save Changes"}
                 </button>
               </div>
             </form>

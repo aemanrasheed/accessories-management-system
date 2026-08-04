@@ -1,7 +1,8 @@
 import { Navigate } from "react-router-dom";
 
 const ProtectedRoute = ({ children }) => {
-  const isAuthenticated = localStorage.getItem("isAdminAuthenticated") === "true";
+  const isAuthenticated =
+    sessionStorage.getItem("isAdminAuthenticated") === "true";
 
   if (!isAuthenticated) {
     // Force redirect back to the login screen if trying to bypass via URL
