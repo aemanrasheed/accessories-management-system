@@ -35,7 +35,9 @@ function ProductDetailPage({ liked, toggleLike, addToCart }) {
   const currentReviews = reviews.slice(startIndex, startIndex + 3);
 
   useEffect(() => {
-    fetch(`http://localhost:5000/api/products/${productId}`)
+    fetch(
+      `https://accessories-management-system-production.up.railway.app/api/products/${productId}`,
+    )
       .then((res) => res.json())
       .then((data) => {
         if (data._id) {
@@ -49,7 +51,9 @@ function ProductDetailPage({ liked, toggleLike, addToCart }) {
   }, [productId]);
 
   useEffect(() => {
-    fetch(`http://localhost:5000/api/reviews/${productId}`)
+    fetch(
+      `https://accessories-management-system-production.up.railway.app/api/reviews/${productId}`,
+    )
       .then((res) => res.json())
       .then((data) => setReviews(data))
       .catch((err) => console.log(err));
@@ -73,18 +77,21 @@ function ProductDetailPage({ liked, toggleLike, addToCart }) {
   async function handleSubmit() {
     if (name === "" || comment === "" || stars === 0) return;
     try {
-      const response = await fetch("http://localhost:5000/api/reviews", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          productId: productId,
-          productName: product.name,
-          productCategory: product.category,
-          name: name,
-          comment: comment,
-          stars: stars,
-        }),
-      });
+      const response = await fetch(
+        "https://accessories-management-system-production.up.railway.app/api/reviews",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            productId: productId,
+            productName: product.name,
+            productCategory: product.category,
+            name: name,
+            comment: comment,
+            stars: stars,
+          }),
+        },
+      );
       const newReview = await response.json();
       setReviews([...reviews, newReview]);
       setName("");

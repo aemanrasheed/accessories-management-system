@@ -1,12 +1,6 @@
 const Product = require("../models/Product");
 const Review = require("../models/Review");
 
-// Mock admin credentials array for prototype viva simulation
-let mockAdminCredentials = {
-  username: "Umaira",
-  password: "adminpassword123"
-};
-
 const getProducts = async (req, res) => {
   try {
     const products = await Product.find();
@@ -30,12 +24,10 @@ const getProductById = async (req, res) => {
 
 const createProduct = async (req, res) => {
   try {
-    console.log("File:", req.file); 
-    console.log("Body:", req.body); 
+    console.log("File:", req.file);
+    console.log("Body:", req.body);
 
-    const imageUrl = req.file
-      ? `http://localhost:5000/uploads/${req.file.filename}`
-      : "";
+    const imageUrl = req.file ? req.file.path : ""; // Cloudinary gives the full URL directly
 
     const product = new Product({
       name: req.body.name,
@@ -57,7 +49,6 @@ const createProduct = async (req, res) => {
 
 const updateProduct = async (req, res) => {
   try {
-    // ADDED: build update object from form fields
     const updatedData = {
       name: req.body.name,
       price: req.body.price,
@@ -67,54 +58,37 @@ const updateProduct = async (req, res) => {
       material: req.body.material,
     };
 
-    // ADDED: only update image if a new one was uploaded
     if (req.file) {
-      updatedData.image = `http://localhost:5000/uploads/${req.file.filename}`;
+      updatedData.image = req.file.path; // Cloudinary URL directly
     }
 
-    const product = await Product.findByIdAndUpdate(req.params.id, updatedData, {
-      new: true,
-    });
+    const product = await Product.findByIdAndUpdate(
+      req.params.id,
+      updatedData,
+      { new: true },
+    );
 
     res.json(product);
   } catch (error) {
     res.status(400).json({ message: error.message });
   }
 };
+
 const deleteProduct = async (req, res) => {
   try {
     await Product.findByIdAndDelete(req.params.id);
-    await Review.deleteMany({ productId: req.params.id }); 
+    await Review.deleteMany({ productId: req.params.id });
     res.json({ message: "Product and reviews deleted successfully" });
   } catch (error) {
     res.status(500).json({ message: error.message });
   }
 };
 
-// --- NEW FUNCTION: Update Admin Credentials ---
-const updateAdminCredentials = async (req, res) => {
-  try {
-    const { username, password } = req.body;
-
-    if (username) mockAdminCredentials.username = username;
-    if (password) mockAdminCredentials.password = password;
-
-    console.log("Updated Admin profile memory payload records:", mockAdminCredentials);
-
-    res.status(200).json({
-      message: "Credentials updated successfully!",
-      username: mockAdminCredentials.username,
-    });
-  } catch (error) {
-    res.status(500).json({ message: "Internal server update error" });
-  }
-};
 
 module.exports = {
   getProducts,
   getProductById,
   createProduct,
   updateProduct,
-  deleteProduct,
-  updateAdminCredentials, // Make sure this is exported at the bottom!
+  deleteProduct, 
 };

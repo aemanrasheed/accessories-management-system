@@ -12,14 +12,16 @@ const Categories = () => {
   const [search, setSearch] = useState("");
 
   useEffect(() => {
-    fetch("http://localhost:5000/api/categories")
+    fetch(
+      "https://accessories-management-system-production.up.railway.app/api/categories",
+    )
       .then((res) => res.json())
       .then((data) => setCategories(data))
       .catch((err) => console.log(err));
   }, []);
 
   const filtered = categories.filter((cat) =>
-    cat.name.toLowerCase().includes(search.toLowerCase())
+    cat.name.toLowerCase().includes(search.toLowerCase()),
   );
 
   const handleOpenAdd = () => {
@@ -60,25 +62,28 @@ const Categories = () => {
     try {
       if (editingCategory) {
         const response = await fetch(
-          `http://localhost:5000/api/categories/${editingCategory._id}`,
+          `https://accessories-management-system-production.up.railway.app/api/categories/${editingCategory._id}`,
           {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(formData),
-          }
+          },
         );
         const updated = await response.json();
         setCategories(
           categories.map((cat) =>
-            cat._id === editingCategory._id ? updated : cat
-          )
+            cat._id === editingCategory._id ? updated : cat,
+          ),
         );
       } else {
-        const response = await fetch("http://localhost:5000/api/categories", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(formData),
-        });
+        const response = await fetch(
+          "https://accessories-management-system-production.up.railway.app/api/categories",
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(formData),
+          },
+        );
         const newCategory = await response.json();
         setCategories([...categories, newCategory]);
       }
@@ -91,9 +96,12 @@ const Categories = () => {
   const handleDelete = async (id) => {
     if (window.confirm("Are you sure you want to delete this category?")) {
       try {
-        await fetch(`http://localhost:5000/api/categories/${id}`, {
-          method: "DELETE",
-        });
+        await fetch(
+          `https://accessories-management-system-production.up.railway.app/api/categories/${id}`,
+          {
+            method: "DELETE",
+          },
+        );
         setCategories(categories.filter((cat) => cat._id !== id));
       } catch (error) {
         alert("Something went wrong!");
@@ -106,7 +114,6 @@ const Categories = () => {
       <Sidebar />
 
       <main className="categories-main page-animate">
-
         {/* Top Bar */}
         <div className="categories-topbar">
           <h1>Categories</h1>
@@ -115,7 +122,10 @@ const Categories = () => {
         {/* Single Stat Card */}
         <div className="categories-stat-row">
           <div className="categories-stat-card">
-            <div className="categories-stat-icon" style={{ background: "#f5f0ff" }}>
+            <div
+              className="categories-stat-icon"
+              style={{ background: "#f5f0ff" }}
+            >
               <BiCategory style={{ color: "#7c5cbf" }} />
             </div>
             <div>
@@ -166,7 +176,10 @@ const Categories = () => {
                     <td className="category-icon-cell">{cat.icon}</td>
                     <td className="category-name-cell">{cat.name}</td>
                     <td>
-                      <div className="action-btns" style={{ justifyContent: "center" }}>
+                      <div
+                        className="action-btns"
+                        style={{ justifyContent: "center" }}
+                      >
                         <button
                           className="btn-edit"
                           onClick={() => handleOpenEdit(cat)}

@@ -36,7 +36,10 @@ const createOrder = async (req, res) => {
 const createCustomOrder = async (req, res) => {
   try {
     const photos = req.files
-      ? req.files.map((f) => `http://localhost:5000/uploads/${f.filename}`)
+      ? req.files.map(
+          (f) =>
+            `https://accessories-management-system-production.up.railway.app/uploads/${f.filename}`,
+        )
       : [];
 
     const order = new Order({

@@ -8,7 +8,9 @@ const Customers = () => {
   const [search, setSearch] = useState("");
 
   useEffect(() => {
-    fetch("http://localhost:5000/api/orders")
+    fetch(
+      "https://accessories-management-system-production.up.railway.app/api/orders",
+    )
       .then((res) => res.json())
       .then((data) => {
         // Group orders by whatsapp number to get unique customers
@@ -30,9 +32,10 @@ const Customers = () => {
       .catch((err) => console.log(err));
   }, []);
 
-  const filtered = customers.filter((c) =>
-    c.name.toLowerCase().includes(search.toLowerCase()) ||
-    c.phone.includes(search)
+  const filtered = customers.filter(
+    (c) =>
+      c.name.toLowerCase().includes(search.toLowerCase()) ||
+      c.phone.includes(search),
   );
 
   // Only first initial
@@ -46,7 +49,6 @@ const Customers = () => {
       <Sidebar />
 
       <main className="customers-main page-animate">
-
         {/* Top Bar */}
         <div className="customers-topbar">
           <h1>Customers</h1>
@@ -55,7 +57,10 @@ const Customers = () => {
         {/* Stat Card */}
         <div className="customers-stat-row">
           <div className="customers-stat-card">
-            <div className="customers-stat-icon" style={{ background: "#fdeef0" }}>
+            <div
+              className="customers-stat-icon"
+              style={{ background: "#fdeef0" }}
+            >
               <FiUsers style={{ color: "#ae6b6b" }} />
             </div>
             <div>
@@ -109,14 +114,16 @@ const Customers = () => {
                       </div>
                     </td>
                     <td className="customer-phone">{customer.phone}</td>
-                    <td>{customer.orders} {customer.orders === 1 ? "Order" : "Orders"}</td>
+                    <td>
+                      {customer.orders}{" "}
+                      {customer.orders === 1 ? "Order" : "Orders"}
+                    </td>
                   </tr>
                 ))
               )}
             </tbody>
           </table>
         </div>
-
       </main>
     </div>
   );

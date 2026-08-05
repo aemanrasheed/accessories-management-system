@@ -2,7 +2,11 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import Sidebar from "../components/Sidebar";
 import { FiSearch, FiPackage, FiTrash2 } from "react-icons/fi";
-import { MdPendingActions, MdCheckCircle, MdLocalShipping } from "react-icons/md";
+import {
+  MdPendingActions,
+  MdCheckCircle,
+  MdLocalShipping,
+} from "react-icons/md";
 import "../styles/Orders.css";
 
 const getBadgeClass = (status) => {
@@ -18,8 +22,15 @@ const getSelectClass = (status) => {
 };
 
 const getOrderTypeBadge = (type) => {
-  if (type === "Custom") return { label: "Custom", style: { background: "#fdeef0", color: "#ae6b6b" } };
-  return { label: "Standard", style: { background: "#f5f0ff", color: "#7c5cbf" } };
+  if (type === "Custom")
+    return {
+      label: "Custom",
+      style: { background: "#fdeef0", color: "#ae6b6b" },
+    };
+  return {
+    label: "Standard",
+    style: { background: "#f5f0ff", color: "#7c5cbf" },
+  };
 };
 
 const filters = ["All", "Pending", "Confirmed", "Delivered"];
@@ -31,7 +42,9 @@ const Orders = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    fetch("http://localhost:5000/api/orders")
+    fetch(
+      "https://accessories-management-system-production.up.railway.app/api/orders",
+    )
       .then((res) => res.json())
       .then((data) => setOrders(data))
       .catch((err) => console.log(err));
@@ -47,27 +60,35 @@ const Orders = () => {
 
   const handleStatusChange = async (id, newStatus) => {
     try {
-      await fetch(`http://localhost:5000/api/orders/${id}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ status: newStatus }),
-      });
-      setOrders(orders.map((o) =>
-        o._id === id ? { ...o, status: newStatus } : o
-      ));
+      await fetch(
+        `https://accessories-management-system-production.up.railway.app/api/orders/${id}`,
+        {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ status: newStatus }),
+        },
+      );
+      setOrders(
+        orders.map((o) => (o._id === id ? { ...o, status: newStatus } : o)),
+      );
     } catch (error) {
       alert("Something went wrong!");
     }
   };
 
   const handleDelete = async (id) => {
-    const confirmDelete = window.confirm("Are you sure you want to delete this order? This action cannot be undone.");
-    
+    const confirmDelete = window.confirm(
+      "Are you sure you want to delete this order? This action cannot be undone.",
+    );
+
     if (confirmDelete) {
       try {
-        const response = await fetch(`http://localhost:5000/api/orders/${id}`, {
-          method: "DELETE",
-        });
+        const response = await fetch(
+          `https://accessories-management-system-production.up.railway.app/api/orders/${id}`,
+          {
+            method: "DELETE",
+          },
+        );
         if (response.ok) {
           setOrders(orders.filter((o) => o._id !== id));
           alert("Order deleted successfully! ✅");
@@ -90,7 +111,6 @@ const Orders = () => {
       <Sidebar />
 
       <main className="orders-main page-animate">
-
         <div className="orders-topbar">
           <h1>Orders</h1>
         </div>
@@ -101,25 +121,37 @@ const Orders = () => {
             <div className="orders-stat-icon" style={{ background: "#e8f4fd" }}>
               <FiPackage style={{ color: "#3498db" }} />
             </div>
-            <div><h3>{totalOrders}</h3><p>Total Orders</p></div>
+            <div>
+              <h3>{totalOrders}</h3>
+              <p>Total Orders</p>
+            </div>
           </div>
           <div className="orders-stat-card">
             <div className="orders-stat-icon" style={{ background: "#fff4e0" }}>
               <MdPendingActions style={{ color: "#f0a500" }} />
             </div>
-            <div><h3>{pendingCount}</h3><p>Pending</p></div>
+            <div>
+              <h3>{pendingCount}</h3>
+              <p>Pending</p>
+            </div>
           </div>
           <div className="orders-stat-card">
             <div className="orders-stat-icon" style={{ background: "#f5f0ff" }}>
               <MdCheckCircle style={{ color: "#7c5cbf" }} />
             </div>
-            <div><h3>{confirmedCount}</h3><p>Confirmed</p></div>
+            <div>
+              <h3>{confirmedCount}</h3>
+              <p>Confirmed</p>
+            </div>
           </div>
           <div className="orders-stat-card">
             <div className="orders-stat-icon" style={{ background: "#eafaf1" }}>
               <MdLocalShipping style={{ color: "#27ae60" }} />
             </div>
-            <div><h3>{deliveredCount}</h3><p>Delivered</p></div>
+            <div>
+              <h3>{deliveredCount}</h3>
+              <p>Delivered</p>
+            </div>
           </div>
         </div>
 
@@ -183,27 +215,40 @@ const Orders = () => {
                       <td style={{ color: "#aaa" }}>{index + 1}</td>
                       <td className="order-id">#{order._id.slice(-5)}</td>
                       <td>
-                        <div className="order-customer">{order.customerName}</div>
+                        <div className="order-customer">
+                          {order.customerName}
+                        </div>
                       </td>
                       <td>
-                        <span style={{
-                          ...orderType.style,
-                          fontSize: "11px",
-                          fontWeight: "600",
-                          padding: "4px 12px",
-                          borderRadius: "20px",
-                          display: "inline-block",
-                        }}>
+                        <span
+                          style={{
+                            ...orderType.style,
+                            fontSize: "11px",
+                            fontWeight: "600",
+                            padding: "4px 12px",
+                            borderRadius: "20px",
+                            display: "inline-block",
+                          }}
+                        >
                           {orderType.label}
                         </span>
                       </td>
-                      <td style={{ textAlign: "center", color: "#aaa", fontSize: "12px" }}>
+                      <td
+                        style={{
+                          textAlign: "center",
+                          color: "#aaa",
+                          fontSize: "12px",
+                        }}
+                      >
                         {order.createdAt
-                          ? new Date(order.createdAt).toLocaleDateString("en-US", {
-                              month: "short",
-                              day: "numeric",
-                              year: "numeric",
-                            })
+                          ? new Date(order.createdAt).toLocaleDateString(
+                              "en-US",
+                              {
+                                month: "short",
+                                day: "numeric",
+                                year: "numeric",
+                              },
+                            )
                           : "N/A"}
                       </td>
                       <td>
@@ -215,7 +260,9 @@ const Orders = () => {
                         <select
                           className={getSelectClass(order.status)}
                           value={order.status}
-                          onChange={(e) => handleStatusChange(order._id, e.target.value)}
+                          onChange={(e) =>
+                            handleStatusChange(order._id, e.target.value)
+                          }
                         >
                           <option value="Pending">Pending</option>
                           <option value="Confirmed">Confirmed</option>
@@ -241,7 +288,6 @@ const Orders = () => {
             </tbody>
           </table>
         </div>
-
       </main>
     </div>
   );

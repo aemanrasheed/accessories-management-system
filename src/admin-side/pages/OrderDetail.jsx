@@ -27,7 +27,9 @@ const OrderDetail = () => {
   const [selectedPhoto, setSelectedPhoto] = useState(null);
 
   useEffect(() => {
-    fetch(`http://localhost:5000/api/orders/${id}`)
+    fetch(
+      `https://accessories-management-system-production.up.railway.app/api/orders/${id}`,
+    )
       .then((res) => res.json())
       .then((data) => {
         setOrder(data);
@@ -68,7 +70,10 @@ const OrderDetail = () => {
       <Sidebar />
       <main className="orderdetail-main page-animate">
         <div className="orderdetail-topbar">
-          <button className="btn-back" onClick={() => navigate("/admin/orders")}>
+          <button
+            className="btn-back"
+            onClick={() => navigate("/admin/orders")}
+          >
             <FiArrowLeft /> Back
           </button>
           <div>
@@ -78,11 +83,13 @@ const OrderDetail = () => {
         </div>
 
         <div className="orderdetail-grid">
-
           {/* Card 1 - Customer Info */}
           <div className="orderdetail-card">
             <div className="orderdetail-card-header">
-              <div className="orderdetail-card-icon" style={{ background: "#fdeef0" }}>
+              <div
+                className="orderdetail-card-icon"
+                style={{ background: "#fdeef0" }}
+              >
                 <FiUser style={{ color: "#ae6b6b" }} />
               </div>
               <h2>Customer Info</h2>
@@ -124,20 +131,25 @@ const OrderDetail = () => {
 
             <div className="orderdetail-info-row">
               <span>Order Type</span>
-              <span style={{
-                background: order.orderType === "Custom" ? "#fdeef0" : "#f5f0ff",
-                color: order.orderType === "Custom" ? "#ae6b6b" : "#7c5cbf",
-                fontSize: "11px",
-                fontWeight: "600",
-                padding: "4px 12px",
-                borderRadius: "20px",
-              }}>
+              <span
+                style={{
+                  background:
+                    order.orderType === "Custom" ? "#fdeef0" : "#f5f0ff",
+                  color: order.orderType === "Custom" ? "#ae6b6b" : "#7c5cbf",
+                  fontSize: "11px",
+                  fontWeight: "600",
+                  padding: "4px 12px",
+                  borderRadius: "20px",
+                }}
+              >
                 {order.orderType || "Standard"}
               </span>
             </div>
             <div className="orderdetail-info-row">
               <span>Status</span>
-              <span className={getBadgeClass(order.status)}>{order.status}</span>
+              <span className={getBadgeClass(order.status)}>
+                {order.status}
+              </span>
             </div>
             <div className="orderdetail-info-row">
               <span>Order Date</span>
@@ -148,11 +160,16 @@ const OrderDetail = () => {
           {/* Card 2 - Notes or Custom Details */}
           <div className="orderdetail-card">
             <div className="orderdetail-card-header">
-              <div className="orderdetail-card-icon" style={{ background: "#f5f0ff" }}>
+              <div
+                className="orderdetail-card-icon"
+                style={{ background: "#f5f0ff" }}
+              >
                 <FiFileText style={{ color: "#7c5cbf" }} />
               </div>
               <h2>
-                {order.orderType === "Custom" ? "Customization Details" : "Notes & Description"}
+                {order.orderType === "Custom"
+                  ? "Customization Details"
+                  : "Notes & Description"}
               </h2>
             </div>
 
@@ -161,45 +178,64 @@ const OrderDetail = () => {
               {order.description ? (
                 <p>{order.description}</p>
               ) : (
-                <p className="orderdetail-notes-empty">No notes added for this order.</p>
+                <p className="orderdetail-notes-empty">
+                  No notes added for this order.
+                </p>
               )}
             </div>
 
             {/* ADDED: reference photos for custom orders */}
-            {order.orderType === "Custom" && order.photos && order.photos.length > 0 && (
-              <div style={{ marginTop: "16px" }}>
-                <p style={{ fontSize: "13px", color: "#888", marginBottom: "10px" }}>
-                  Reference Photos
-                </p>
-                <div style={{ display: "flex", flexWrap: "wrap", gap: "10px" }}>
-                  {order.photos.map((photo, i) => (
-                    <img
-                      key={i}
-                      src={photo}
-                      alt={`ref-${i}`}
-                      onClick={() => setSelectedPhoto(photo)}
-                      style={{
-                        width: "80px",
-                        height: "80px",
-                        objectFit: "cover",
-                        borderRadius: "8px",
-                        cursor: "pointer",
-                        border: "1px solid #e0d0d0",
-                        transition: "transform 0.2s",
-                      }}
-                      onMouseEnter={(e) => e.target.style.transform = "scale(1.05)"}
-                      onMouseLeave={(e) => e.target.style.transform = "scale(1)"}
-                    />
-                  ))}
+            {order.orderType === "Custom" &&
+              order.photos &&
+              order.photos.length > 0 && (
+                <div style={{ marginTop: "16px" }}>
+                  <p
+                    style={{
+                      fontSize: "13px",
+                      color: "#888",
+                      marginBottom: "10px",
+                    }}
+                  >
+                    Reference Photos
+                  </p>
+                  <div
+                    style={{ display: "flex", flexWrap: "wrap", gap: "10px" }}
+                  >
+                    {order.photos.map((photo, i) => (
+                      <img
+                        key={i}
+                        src={photo}
+                        alt={`ref-${i}`}
+                        onClick={() => setSelectedPhoto(photo)}
+                        style={{
+                          width: "80px",
+                          height: "80px",
+                          objectFit: "cover",
+                          borderRadius: "8px",
+                          cursor: "pointer",
+                          border: "1px solid #e0d0d0",
+                          transition: "transform 0.2s",
+                        }}
+                        onMouseEnter={(e) =>
+                          (e.target.style.transform = "scale(1.05)")
+                        }
+                        onMouseLeave={(e) =>
+                          (e.target.style.transform = "scale(1)")
+                        }
+                      />
+                    ))}
+                  </div>
                 </div>
-              </div>
-            )}
+              )}
           </div>
 
           {/* Card 3 - Order Summary */}
           <div className="orderdetail-card">
             <div className="orderdetail-card-header">
-              <div className="orderdetail-card-icon" style={{ background: "#e8f4fd" }}>
+              <div
+                className="orderdetail-card-icon"
+                style={{ background: "#e8f4fd" }}
+              >
                 <FiShoppingBag style={{ color: "#3498db" }} />
               </div>
               <h2>Order Summary</h2>
@@ -225,7 +261,9 @@ const OrderDetail = () => {
                         <td>{item.name}</td>
                         <td style={{ textAlign: "center" }}>{item.quantity}</td>
                         <td style={{ textAlign: "right" }}>Rs. {item.price}</td>
-                        <td style={{ textAlign: "right" }}>Rs. {item.price * item.quantity}</td>
+                        <td style={{ textAlign: "right" }}>
+                          Rs. {item.price * item.quantity}
+                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -237,7 +275,6 @@ const OrderDetail = () => {
               </>
             )}
           </div>
-
         </div>
 
         {/* Lightbox */}
@@ -246,8 +283,10 @@ const OrderDetail = () => {
             onClick={() => setSelectedPhoto(null)}
             style={{
               position: "fixed",
-              top: 0, left: 0,
-              width: "100vw", height: "100vh",
+              top: 0,
+              left: 0,
+              width: "100vw",
+              height: "100vh",
               background: "rgba(0,0,0,0.85)",
               display: "flex",
               alignItems: "center",
@@ -267,18 +306,20 @@ const OrderDetail = () => {
                 marginRight: "20%",
               }}
             />
-            <span style={{
-              position: "absolute",
-              top: "20px", right: "30px",
-              color: "white",
-              fontSize: "30px",
-              cursor: "pointer",
-            }}>
+            <span
+              style={{
+                position: "absolute",
+                top: "20px",
+                right: "30px",
+                color: "white",
+                fontSize: "30px",
+                cursor: "pointer",
+              }}
+            >
               ✕
             </span>
           </div>
         )}
-
       </main>
     </div>
   );

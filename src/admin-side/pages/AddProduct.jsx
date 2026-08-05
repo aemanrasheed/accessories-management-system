@@ -20,7 +20,9 @@ const AddProduct = () => {
 
   // Fetch categories from backend
   useEffect(() => {
-    fetch("http://localhost:5000/api/categories")
+    fetch(
+      "https://accessories-management-system-production.up.railway.app/api/categories",
+    )
       .then((res) => res.json())
       .then((data) => setCategories(data))
       .catch((err) => console.log(err));
@@ -54,10 +56,13 @@ const AddProduct = () => {
         formDataToSend.append("image", formData.image);
       }
 
-      const response = await fetch("http://localhost:5000/api/products", {
-        method: "POST",
-        body: formDataToSend,
-      });
+      const response = await fetch(
+        "https://accessories-management-system-production.up.railway.app/api/products",
+        {
+          method: "POST",
+          body: formDataToSend,
+        },
+      );
 
       const data = await response.json();
 
@@ -79,7 +84,10 @@ const AddProduct = () => {
       <main className="productform-main">
         {/* Top Bar */}
         <div className="productform-topbar">
-          <button className="btn-back" onClick={() => navigate("/admin/products")}>
+          <button
+            className="btn-back"
+            onClick={() => navigate("/admin/products")}
+          >
             <FiArrowLeft /> Back
           </button>
           <div>
@@ -92,7 +100,6 @@ const AddProduct = () => {
         <div className="productform-card">
           <form onSubmit={handleSubmit}>
             <div className="form-grid">
-
               {/* Product Name - no autocomplete */}
               <div className="form-group">
                 <label>Product Name *</label>
@@ -204,7 +211,6 @@ const AddProduct = () => {
                   autoComplete="off"
                 />
               </div>
-
             </div>
 
             <div className="form-actions">

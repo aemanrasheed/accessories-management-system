@@ -13,7 +13,9 @@ const Reviews = () => {
   const [activeFilter, setActiveFilter] = useState("All");
 
   useEffect(() => {
-    fetch("http://localhost:5000/api/reviews")
+    fetch(
+      "https://accessories-management-system-production.up.railway.app/api/reviews",
+    )
       .then((res) => res.json())
       .then((data) => setReviews(data))
       .catch((err) => console.log(err));
@@ -43,9 +45,12 @@ const Reviews = () => {
   const handleDelete = async (id) => {
     if (window.confirm("Are you sure you want to delete this review?")) {
       try {
-        await fetch(`http://localhost:5000/api/reviews/${id}`, {
-          method: "DELETE",
-        });
+        await fetch(
+          `https://accessories-management-system-production.up.railway.app/api/reviews/${id}`,
+          {
+            method: "DELETE",
+          },
+        );
         setReviews(reviews.filter((r) => r._id !== id));
       } catch (err) {
         alert("Failed to delete review.");
@@ -55,19 +60,27 @@ const Reviews = () => {
 
   const getInitials = (name) => {
     if (!name) return "?";
-    return name.split(" ").map((n) => n[0]).join("").toUpperCase();
+    return name
+      .split(" ")
+      .map((n) => n[0])
+      .join("")
+      .toUpperCase();
   };
 
   const renderStars = (rating) => {
     return Array.from({ length: 5 }, (_, i) => (
-      <span key={i} style={{ color: i < rating ? "#f0a500" : "#ddd" }}>★</span>
+      <span key={i} style={{ color: i < rating ? "#f0a500" : "#ddd" }}>
+        ★
+      </span>
     ));
   };
 
   const formatDate = (dateStr) => {
     if (!dateStr) return "";
     return new Date(dateStr).toLocaleDateString("en-US", {
-      month: "short", day: "numeric", year: "numeric",
+      month: "short",
+      day: "numeric",
+      year: "numeric",
     });
   };
 
@@ -83,7 +96,10 @@ const Reviews = () => {
         {/* Stat Cards */}
         <div className="reviews-stat-row">
           <div className="reviews-stat-card">
-            <div className="reviews-stat-icon" style={{ background: "#fdeef0" }}>
+            <div
+              className="reviews-stat-icon"
+              style={{ background: "#fdeef0" }}
+            >
               <MdRateReview style={{ color: "#ae6b6b" }} />
             </div>
             <div>
@@ -93,7 +109,10 @@ const Reviews = () => {
           </div>
 
           <div className="reviews-stat-card">
-            <div className="reviews-stat-icon" style={{ background: "#fff4e0" }}>
+            <div
+              className="reviews-stat-icon"
+              style={{ background: "#fff4e0" }}
+            >
               <MdStar style={{ color: "#f0a500" }} />
             </div>
             <div>
@@ -103,7 +122,10 @@ const Reviews = () => {
           </div>
 
           <div className="reviews-stat-card">
-            <div className="reviews-stat-icon" style={{ background: "#eafaf1" }}>
+            <div
+              className="reviews-stat-icon"
+              style={{ background: "#eafaf1" }}
+            >
               <FiThumbsUp style={{ color: "#27ae60" }} />
             </div>
             <div>
@@ -144,7 +166,6 @@ const Reviews = () => {
           ) : (
             filtered.map((review) => (
               <div className="review-card" key={review._id}>
-
                 {/* Header - name, date, stars, delete bin */}
                 <div className="review-card-header">
                   <div className="review-customer-info">
@@ -153,12 +174,20 @@ const Reviews = () => {
                     </div>
                     <div>
                       <div className="review-customer-name">{review.name}</div>
-                      <div className="review-date">{formatDate(review.createdAt)}</div>
+                      <div className="review-date">
+                        {formatDate(review.createdAt)}
+                      </div>
                     </div>
                   </div>
 
                   {/* Stars + Delete bin side by side */}
-                  <div style={{ display: "flex", alignItems: "center", gap: "10px" }}>
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "10px",
+                    }}
+                  >
                     <div className="review-stars">
                       {renderStars(review.stars)}
                     </div>
@@ -176,8 +205,12 @@ const Reviews = () => {
                         borderRadius: "6px",
                         transition: "background 0.2s",
                       }}
-                      onMouseEnter={(e) => e.currentTarget.style.background = "#fdeef0"}
-                      onMouseLeave={(e) => e.currentTarget.style.background = "none"}
+                      onMouseEnter={(e) =>
+                        (e.currentTarget.style.background = "#fdeef0")
+                      }
+                      onMouseLeave={(e) =>
+                        (e.currentTarget.style.background = "none")
+                      }
                       title="Delete review"
                     >
                       <FiTrash2 />
@@ -187,42 +220,49 @@ const Reviews = () => {
 
                 {/* Product info + comment */}
                 <div style={{ margin: "4px 0 8px 0" }}>
-                  <div style={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                    marginBottom: "8px",
-                  }}>
-                    <span style={{
-                      background: "#f5f0ff",
-                      color: "#7c5cbf",
-                      fontSize: "11px",
-                      fontWeight: "600",
-                      padding: "4px 12px",
-                      borderRadius: "20px",
-                    }}>
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                      marginBottom: "8px",
+                    }}
+                  >
+                    <span
+                      style={{
+                        background: "#f5f0ff",
+                        color: "#7c5cbf",
+                        fontSize: "11px",
+                        fontWeight: "600",
+                        padding: "4px 12px",
+                        borderRadius: "20px",
+                      }}
+                    >
                       {review.productCategory}
                     </span>
-                    <p style={{
-                      fontSize: "15px",
-                      fontWeight: "700",
-                      color: "#333",
-                      margin: 0,
-                    }}>
+                    <p
+                      style={{
+                        fontSize: "15px",
+                        fontWeight: "700",
+                        color: "#333",
+                        margin: 0,
+                      }}
+                    >
                       {review.productName}
                     </p>
                   </div>
-                  <p style={{
-                    fontSize: "13px",
-                    color: "#666",
-                    lineHeight: "1.6",
-                    fontStyle: "italic",
-                    margin: 0,
-                  }}>
+                  <p
+                    style={{
+                      fontSize: "13px",
+                      color: "#666",
+                      lineHeight: "1.6",
+                      fontStyle: "italic",
+                      margin: 0,
+                    }}
+                  >
                     "{review.comment}"
                   </p>
                 </div>
-
               </div>
             ))
           )}

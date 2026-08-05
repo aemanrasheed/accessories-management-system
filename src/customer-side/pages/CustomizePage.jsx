@@ -7,8 +7,14 @@ function CustomizePage() {
   const [photoPreviews, setPhotoPreviews] = useState([]);
   const [categories, setCategories] = useState([]);
   const [formData, setFormData] = useState({
-    name: "", whatsapp: "", city: "", address: "",
-    category: "", color: "", material: "", description: "",
+    name: "",
+    whatsapp: "",
+    city: "",
+    address: "",
+    category: "",
+    color: "",
+    material: "",
+    description: "",
   });
   const pageRef = useRef(null);
 
@@ -17,7 +23,9 @@ function CustomizePage() {
   }, [submitted]);
 
   useEffect(() => {
-    fetch("http://localhost:5000/api/categories")
+    fetch(
+      "https://accessories-management-system-production.up.railway.app/api/categories",
+    )
       .then((res) => res.json())
       .then((data) => setCategories(data))
       .catch((err) => console.log(err));
@@ -30,7 +38,7 @@ function CustomizePage() {
           pageRef.current.classList.add("fly-in-visible");
         }
       },
-      { threshold: 0.05 }
+      { threshold: 0.05 },
     );
     if (pageRef.current) observer.observe(pageRef.current);
     return () => observer.disconnect();
@@ -53,10 +61,13 @@ function CustomizePage() {
       const data = new FormData();
       Object.keys(formData).forEach((key) => data.append(key, formData[key]));
       photos.forEach((photo) => data.append("photos", photo));
-      const response = await fetch("http://localhost:5000/api/orders/custom", {
-        method: "POST",
-        body: data,
-      });
+      const response = await fetch(
+        "https://accessories-management-system-production.up.railway.app/api/orders/custom",
+        {
+          method: "POST",
+          body: data,
+        },
+      );
       if (response.ok) {
         setSubmitted(true);
       } else {
@@ -72,8 +83,16 @@ function CustomizePage() {
       <div className="customize-page">
         <div className="customize-success">
           <h2>🎀 Request Submitted!</h2>
-          <p>Thank you {formData.name}! We will contact you on WhatsApp: {formData.whatsapp}</p>
-          <a href="https://wa.me/923324992055" target="_blank" rel="noopener noreferrer" className="whatsapp-btn">
+          <p>
+            Thank you {formData.name}! We will contact you on WhatsApp:{" "}
+            {formData.whatsapp}
+          </p>
+          <a
+            href="https://wa.me/923324992055"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="whatsapp-btn"
+          >
             💬 Chat on WhatsApp
           </a>
         </div>
@@ -90,12 +109,13 @@ function CustomizePage() {
 
       <div className="customize-form-wrapper">
         <form onSubmit={handleSubmit} className="customize-form">
-
           <div className="customize-form-grid">
             <div className="form-group">
               <label>Your Name *</label>
               <input
-                type="text" name="name" value={formData.name}
+                type="text"
+                name="name"
+                value={formData.name}
                 onChange={(e) => {
                   const val = e.target.value.replace(/[^A-Za-z\s]/g, "");
                   setFormData({ ...formData, name: val });
@@ -109,7 +129,9 @@ function CustomizePage() {
             <div className="form-group">
               <label>WhatsApp Number *</label>
               <input
-                type="text" name="whatsapp" value={formData.whatsapp}
+                type="text"
+                name="whatsapp"
+                value={formData.whatsapp}
                 onChange={(e) => {
                   const val = e.target.value.replace(/[^0-9]/g, "");
                   setFormData({ ...formData, whatsapp: val });
@@ -128,7 +150,9 @@ function CustomizePage() {
             <div className="form-group">
               <label>City *</label>
               <input
-                type="text" name="city" value={formData.city}
+                type="text"
+                name="city"
+                value={formData.city}
                 onChange={(e) => {
                   const val = e.target.value.replace(/[^A-Za-z\s]/g, "");
                   setFormData({ ...formData, city: val });
@@ -142,7 +166,9 @@ function CustomizePage() {
             <div className="form-group">
               <label>Full Address *</label>
               <input
-                type="text" name="address" value={formData.address}
+                type="text"
+                name="address"
+                value={formData.address}
                 onChange={handleChange}
                 placeholder="e.g. House 5, Street 3"
                 maxLength={100}
@@ -155,18 +181,26 @@ function CustomizePage() {
           <div className="customize-form-grid">
             <div className="form-group">
               <label>Category *</label>
-              <select name="category" value={formData.category}
-                onChange={handleChange} required>
+              <select
+                name="category"
+                value={formData.category}
+                onChange={handleChange}
+                required
+              >
                 <option value="">Select Category</option>
                 {categories.map((cat) => (
-                  <option key={cat._id} value={cat.name}>{cat.name}</option>
+                  <option key={cat._id} value={cat.name}>
+                    {cat.name}
+                  </option>
                 ))}
               </select>
             </div>
             <div className="form-group">
               <label>Color Preference *</label>
               <input
-                type="text" name="color" value={formData.color}
+                type="text"
+                name="color"
+                value={formData.color}
                 onChange={(e) => {
                   const val = e.target.value.replace(/[^A-Za-z\s,]/g, "");
                   setFormData({ ...formData, color: val });
@@ -182,7 +216,9 @@ function CustomizePage() {
           <div className="form-group">
             <label>Material Preference (optional)</label>
             <input
-              type="text" name="material" value={formData.material}
+              type="text"
+              name="material"
+              value={formData.material}
               onChange={(e) => {
                 const val = e.target.value.replace(/[^A-Za-z\s,]/g, "");
                 setFormData({ ...formData, material: val });
@@ -195,14 +231,22 @@ function CustomizePage() {
           <div className="form-group">
             <label>Description *</label>
             <textarea
-              name="description" value={formData.description}
+              name="description"
+              value={formData.description}
               onChange={handleChange}
               placeholder="Describe your customization in detail..."
               maxLength={500}
               minLength={10}
               required
             />
-            <p style={{ fontSize: "12px", color: "#aaa", textAlign: "right", margin: "4px 0 0" }}>
+            <p
+              style={{
+                fontSize: "12px",
+                color: "#aaa",
+                textAlign: "right",
+                margin: "4px 0 0",
+              }}
+            >
               {formData.description.length}/500
             </p>
           </div>
@@ -217,24 +261,40 @@ function CustomizePage() {
                     type="button"
                     className="photo-delete-btn"
                     onClick={() => {
-                      const newPhotos = photos.filter((_, index) => index !== i);
-                      const newPreviews = photoPreviews.filter((_, index) => index !== i);
+                      const newPhotos = photos.filter(
+                        (_, index) => index !== i,
+                      );
+                      const newPreviews = photoPreviews.filter(
+                        (_, index) => index !== i,
+                      );
                       setPhotos(newPhotos);
                       setPhotoPreviews(newPreviews);
                     }}
-                  >✕</button>
+                  >
+                    ✕
+                  </button>
                 </div>
               ))}
               {photoPreviews.length < 5 && (
-                <div className="photo-add-btn"
-                  onClick={() => document.getElementById("photoInput").click()}>
+                <div
+                  className="photo-add-btn"
+                  onClick={() => document.getElementById("photoInput").click()}
+                >
                   <span>📷</span>
-                  <p>{photoPreviews.length === 0 ? "Add Photo" : "Add Another"}</p>
+                  <p>
+                    {photoPreviews.length === 0 ? "Add Photo" : "Add Another"}
+                  </p>
                 </div>
               )}
             </div>
-            <input id="photoInput" type="file" accept="image/*" multiple
-              onChange={handlePhoto} style={{ display: "none" }} />
+            <input
+              id="photoInput"
+              type="file"
+              accept="image/*"
+              multiple
+              onChange={handlePhoto}
+              style={{ display: "none" }}
+            />
           </div>
 
           <button type="submit" className="customize-submit-btn">

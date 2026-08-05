@@ -1,14 +1,16 @@
 import { useParams } from "react-router-dom";
-import { useState, useEffect, useRef } from "react";  // ADDED useRef
+import { useState, useEffect, useRef } from "react"; // ADDED useRef
 import ProductCard from "../components/ProductCard";
 
 function CategoryPage({ liked, toggleLike }) {
   const { categoryName } = useParams();
   const [products, setProducts] = useState([]);
-  const pageRef = useRef(null);  // ADDED
+  const pageRef = useRef(null); // ADDED
 
   useEffect(() => {
-    fetch("http://localhost:5000/api/products")
+    fetch(
+      "https://accessories-management-system-production.up.railway.app/api/products",
+    )
       .then((res) => res.json())
       .then((data) => {
         const filtered = data.filter((p) => p.category === categoryName);
@@ -25,7 +27,7 @@ function CategoryPage({ liked, toggleLike }) {
           pageRef.current.classList.add("fly-in-visible");
         }
       },
-      { threshold: 0.05 }
+      { threshold: 0.05 },
     );
     if (pageRef.current) observer.observe(pageRef.current);
     return () => observer.disconnect();

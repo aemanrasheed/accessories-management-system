@@ -22,7 +22,9 @@ const EditProduct = () => {
 
   // ADDED: fetch real product data from backend and pre-fill form
   useEffect(() => {
-    fetch(`http://localhost:5000/api/products/${id}`)
+    fetch(
+      `https://accessories-management-system-production.up.railway.app/api/products/${id}`,
+    )
       .then((res) => res.json())
       .then((data) => {
         setFormData({
@@ -41,7 +43,9 @@ const EditProduct = () => {
 
   // fetch categories
   useEffect(() => {
-    fetch("http://localhost:5000/api/categories")
+    fetch(
+      "https://accessories-management-system-production.up.railway.app/api/categories",
+    )
       .then((res) => res.json())
       .then((data) => setCategories(data))
       .catch((err) => console.log(err));
@@ -75,10 +79,13 @@ const EditProduct = () => {
         data.append("image", formData.image); // only append if new image selected
       }
 
-      const response = await fetch(`http://localhost:5000/api/products/${id}`, {
-        method: "PUT",
-        body: data,
-      });
+      const response = await fetch(
+        `https://accessories-management-system-production.up.railway.app/api/products/${id}`,
+        {
+          method: "PUT",
+          body: data,
+        },
+      );
 
       if (response.ok) {
         alert("Product updated successfully!");

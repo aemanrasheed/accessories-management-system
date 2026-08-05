@@ -3,19 +3,21 @@ import { useState, useEffect, useRef } from "react";
 
 function CategoriesSection() {
   const [categories, setCategories] = useState([]);
-  const [loading, setLoading] = useState(true);  // ADDED
-  const sectionRef = useRef(null);  // ADDED
+  const [loading, setLoading] = useState(true); // ADDED
+  const sectionRef = useRef(null); // ADDED
 
   useEffect(() => {
-    fetch("http://localhost:5000/api/categories")
+    fetch(
+      "https://accessories-management-system-production.up.railway.app/api/categories",
+    )
       .then((res) => res.json())
       .then((data) => {
         setCategories(data);
-        setLoading(false);  // ADDED
+        setLoading(false); // ADDED
       })
       .catch((err) => {
         console.log(err);
-        setLoading(false);  // ADDED
+        setLoading(false); // ADDED
       });
   }, []);
 
@@ -27,7 +29,7 @@ function CategoriesSection() {
           sectionRef.current.classList.add("fly-in-visible");
         }
       },
-      { threshold: 0.1 }
+      { threshold: 0.1 },
     );
     if (sectionRef.current) observer.observe(sectionRef.current);
     return () => observer.disconnect();
@@ -40,12 +42,14 @@ function CategoriesSection() {
       <div className="categories-grid">
         {/* ADDED: skeleton cards when loading */}
         {loading
-          ? Array(8).fill(0).map((_, i) => (
-              <div className="category-card-skeleton" key={i}>
-                <div className="skeleton skeleton-icon" />
-                <div className="skeleton skeleton-line medium" />
-              </div>
-            ))
+          ? Array(8)
+              .fill(0)
+              .map((_, i) => (
+                <div className="category-card-skeleton" key={i}>
+                  <div className="skeleton skeleton-icon" />
+                  <div className="skeleton skeleton-line medium" />
+                </div>
+              ))
           : categories.map((cat) => (
               <Link
                 to={`/category/${cat.name}`}

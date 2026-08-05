@@ -18,7 +18,7 @@ function CartPage({ cart, removeFromCart, clearCart }) {
           pageRef.current.classList.add("fly-in-visible");
         }
       },
-      { threshold: 0.05 }
+      { threshold: 0.05 },
     );
     if (pageRef.current) observer.observe(pageRef.current);
     return () => observer.disconnect();
@@ -29,26 +29,29 @@ function CartPage({ cart, removeFromCart, clearCart }) {
   async function handleOrder(e) {
     e.preventDefault();
     try {
-      const response = await fetch("http://localhost:5000/api/orders", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          customerName: name,
-          city: city,
-          address: address,
-          whatsapp: whatsapp,
-          description: description,
-          items: cart.map((p) => ({
-            productId: p.id,
-            name: p.name,
-            price: p.price,
-            quantity: p.quantity,
-            image: p.image,
-          })),
-          total: cart.reduce((sum, p) => sum + p.price * p.quantity, 0),
-          status: "Pending",
-        }),
-      });
+      const response = await fetch(
+        "https://accessories-management-system-production.up.railway.app/api/orders",
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            customerName: name,
+            city: city,
+            address: address,
+            whatsapp: whatsapp,
+            description: description,
+            items: cart.map((p) => ({
+              productId: p.id,
+              name: p.name,
+              price: p.price,
+              quantity: p.quantity,
+              image: p.image,
+            })),
+            total: cart.reduce((sum, p) => sum + p.price * p.quantity, 0),
+            status: "Pending",
+          }),
+        },
+      );
       if (response.ok) {
         clearCart();
         setOrderPlaced(true);
@@ -65,12 +68,18 @@ function CartPage({ cart, removeFromCart, clearCart }) {
       <div className="cart-page">
         <div className="order-success">
           <h2>🎉 Order Placed Successfully!</h2>
-          <p>Thank you {name}! Your order will be delivered to {city}.</p>
+          <p>
+            Thank you {name}! Your order will be delivered to {city}.
+          </p>
           <p>We will contact you on WhatsApp: {whatsapp}</p>
           <Link
             to="/"
             className="product-detail-btn"
-            style={{ textDecoration: "none", marginTop: "20px", display: "inline-block" }}
+            style={{
+              textDecoration: "none",
+              marginTop: "20px",
+              display: "inline-block",
+            }}
           >
             Continue Shopping
           </Link>
@@ -94,10 +103,17 @@ function CartPage({ cart, removeFromCart, clearCart }) {
                 <div className="cart-item-info">
                   <h3>{product.name}</h3>
                   <p className="cart-item-category">{product.category}</p>
-                  <p className="cart-item-price">Rs. {product.price} x {product.quantity}</p>
-                  <p className="cart-item-total">Total: Rs. {product.price * product.quantity}</p>
+                  <p className="cart-item-price">
+                    Rs. {product.price} x {product.quantity}
+                  </p>
+                  <p className="cart-item-total">
+                    Total: Rs. {product.price * product.quantity}
+                  </p>
                 </div>
-                <button className="cart-remove-btn" onClick={() => removeFromCart(product.id)}>
+                <button
+                  className="cart-remove-btn"
+                  onClick={() => removeFromCart(product.id)}
+                >
                   Remove
                 </button>
               </div>
@@ -109,7 +125,9 @@ function CartPage({ cart, removeFromCart, clearCart }) {
               <h3>Order Summary</h3>
               {cart.map((product) => (
                 <div className="bill-row" key={product.id}>
-                  <span>{product.name} x {product.quantity}</span>
+                  <span>
+                    {product.name} x {product.quantity}
+                  </span>
                   <span>Rs. {product.price * product.quantity}</span>
                 </div>
               ))}
@@ -165,7 +183,9 @@ function CartPage({ cart, removeFromCart, clearCart }) {
                 onChange={(e) => setDescription(e.target.value)}
                 style={{ resize: "none", height: "80px" }}
               />
-              <button type="submit" className="place-order-btn">Place Order</button>
+              <button type="submit" className="place-order-btn">
+                Place Order
+              </button>
             </form>
           </div>
         </div>

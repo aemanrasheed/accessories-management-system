@@ -26,7 +26,9 @@ const Products = () => {
 
   // Fetch products
   useEffect(() => {
-    fetch("http://localhost:5000/api/products")
+    fetch(
+      "https://accessories-management-system-production.up.railway.app/api/products",
+    )
       .then((res) => res.json())
       .then((data) => setProducts(data))
       .catch((err) => console.log(err));
@@ -34,7 +36,9 @@ const Products = () => {
 
   // Fetch categories from backend
   useEffect(() => {
-    fetch("http://localhost:5000/api/categories")
+    fetch(
+      "https://accessories-management-system-production.up.railway.app/api/categories",
+    )
       .then((res) => res.json())
       .then((data) => setCategories(["All", ...data.map((c) => c.name)]))
       .catch((err) => console.log(err));
@@ -45,8 +49,8 @@ const Products = () => {
     if (window.confirm("Are you sure you want to delete this product?")) {
       try {
         const response = await fetch(
-          `http://localhost:5000/api/products/${id}`,
-          { method: "DELETE" }
+          `https://accessories-management-system-production.up.railway.app/api/products/${id}`,
+          { method: "DELETE" },
         );
         if (response.ok) {
           setProducts(products.filter((p) => p._id !== id));
@@ -63,30 +67,36 @@ const Products = () => {
   const handleToggle = async (product) => {
     const newStock = Number(product.stock) === 0 ? 10 : 0;
 
-    setProducts(products.map((p) =>
-      p._id === product._id ? { ...p, stock: newStock } : p
-    ));
+    setProducts(
+      products.map((p) =>
+        p._id === product._id ? { ...p, stock: newStock } : p,
+      ),
+    );
 
     try {
       const response = await fetch(
-        `http://localhost:5000/api/products/${product._id}`,
+        `https://accessories-management-system-production.up.railway.app/api/products/${product._id}`,
         {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ stock: newStock }),
-        }
+        },
       );
 
       if (!response.ok) {
-        setProducts(products.map((p) =>
-          p._id === product._id ? { ...p, stock: product.stock } : p
-        ));
+        setProducts(
+          products.map((p) =>
+            p._id === product._id ? { ...p, stock: product.stock } : p,
+          ),
+        );
         alert("Failed to update stock");
       }
     } catch (error) {
-      setProducts(products.map((p) =>
-        p._id === product._id ? { ...p, stock: product.stock } : p
-      ));
+      setProducts(
+        products.map((p) =>
+          p._id === product._id ? { ...p, stock: product.stock } : p,
+        ),
+      );
       alert("Something went wrong!");
     }
   };
@@ -96,7 +106,6 @@ const Products = () => {
       <Sidebar />
 
       <main className="products-main page-animate">
-
         {/* Top Bar */}
         <div className="products-topbar">
           <div>
@@ -107,7 +116,10 @@ const Products = () => {
         {/* Stat Cards */}
         <div className="products-stat-row">
           <div className="products-stat-card">
-            <div className="products-stat-icon" style={{ background: "#fdeef0" }}>
+            <div
+              className="products-stat-icon"
+              style={{ background: "#fdeef0" }}
+            >
               <FiShoppingBag style={{ color: "#ae6b6b" }} />
             </div>
             <div>
@@ -117,7 +129,10 @@ const Products = () => {
           </div>
 
           <div className="products-stat-card">
-            <div className="products-stat-icon" style={{ background: "#f5f0ff" }}>
+            <div
+              className="products-stat-icon"
+              style={{ background: "#f5f0ff" }}
+            >
               <BiCategory style={{ color: "#7c5cbf" }} />
             </div>
             <div>
@@ -127,7 +142,10 @@ const Products = () => {
           </div>
 
           <div className="products-stat-card">
-            <div className="products-stat-icon" style={{ background: "#fff4e0" }}>
+            <div
+              className="products-stat-icon"
+              style={{ background: "#fff4e0" }}
+            >
               <FiAlertTriangle style={{ color: "#f0a500" }} />
             </div>
             <div>
@@ -153,13 +171,15 @@ const Products = () => {
         </div>
 
         {/* Search + Add Row */}
-        <div style={{
-          display: "flex",
-          justifyContent: "flex-end",
-          alignItems: "center",
-          gap: "0.75rem",
-          marginBottom: "1.5rem"
-        }}>
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "flex-end",
+            alignItems: "center",
+            gap: "0.75rem",
+            marginBottom: "1.5rem",
+          }}
+        >
           <div className="products-search">
             <FiSearch style={{ color: "#aaa" }} />
             <input
@@ -208,16 +228,20 @@ const Products = () => {
                         <div className="product-name-cell">{product.name}</div>
                       </td>
                       <td>
-                        <span className="badge-category">{product.category}</span>
+                        <span className="badge-category">
+                          {product.category}
+                        </span>
                       </td>
                       <td>Rs. {product.price}</td>
                       <td>
-                        <div style={{
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                          gap: "8px"
-                        }}>
+                        <div
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "center",
+                            gap: "8px",
+                          }}
+                        >
                           <div
                             onClick={() => handleToggle(product)}
                             style={{
@@ -244,21 +268,28 @@ const Products = () => {
                               }}
                             />
                           </div>
-                          <span style={{
-                            fontSize: "12px",
-                            fontWeight: "600",
-                            color: isInStock ? "#4caf50" : "#e74c3c",
-                            minWidth: "80px",
-                          }}>
+                          <span
+                            style={{
+                              fontSize: "12px",
+                              fontWeight: "600",
+                              color: isInStock ? "#4caf50" : "#e74c3c",
+                              minWidth: "80px",
+                            }}
+                          >
                             {isInStock ? "In Stock" : "Out of Stock"}
                           </span>
                         </div>
                       </td>
                       <td>
-                        <div className="action-btns" style={{ justifyContent: "center" }}>
+                        <div
+                          className="action-btns"
+                          style={{ justifyContent: "center" }}
+                        >
                           <button
                             className="btn-edit"
-                            onClick={() => navigate(`/admin/products/edit/${product._id}`)}
+                            onClick={() =>
+                              navigate(`/admin/products/edit/${product._id}`)
+                            }
                           >
                             <FiEdit2 /> Edit
                           </button>
@@ -277,7 +308,6 @@ const Products = () => {
             </tbody>
           </table>
         </div>
-
       </main>
     </div>
   );
