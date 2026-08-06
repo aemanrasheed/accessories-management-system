@@ -8,6 +8,7 @@ const AddProduct = () => {
   const navigate = useNavigate();
   const [categories, setCategories] = useState([]);
   const [imagePreview, setImagePreview] = useState(null);
+  const [submitting, setSubmitting] = useState(false);  
   const [formData, setFormData] = useState({
     name: "",
     category: "",
@@ -43,6 +44,9 @@ const AddProduct = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (submitting) return;
+    setSubmitting(true);
+
     try {
       const formDataToSend = new FormData();
       formDataToSend.append("name", formData.name);
@@ -74,6 +78,8 @@ const AddProduct = () => {
       }
     } catch (error) {
       alert("Something went wrong!");
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -221,8 +227,8 @@ const AddProduct = () => {
               >
                 Cancel
               </button>
-              <button type="submit" className="btn-save">
-                Save Product
+              <button type="submit" className="btn-save" disabled={submitting}>
+                {submitting ? "Saving..." : "Save Product"}
               </button>
             </div>
           </form>
